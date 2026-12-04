@@ -19,16 +19,22 @@
 
 * { box-sizing: border-box; }
 
+/* サイト全体のフォントを一段階小さめに（rem指定はすべてこの比率で縮小）。
+   本文は15px相当になり、スマホでの読みやすさは維持する */
+html { font-size: 15px; }
+
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
   font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans",
     "Noto Sans JP", sans-serif;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.9;
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation; /* ダブルタップズームを抑止 */
+  /* 下部固定タブバー（高さ58px＋余裕）に本文が隠れないようにする */
+  padding-bottom: calc(70px + env(safe-area-inset-bottom));
 }
 
 a { color: var(--accent); }
@@ -54,48 +60,47 @@ img {
   letter-spacing: 0.08em;
   margin: 0;
 }
-/* ---------- ナビ（スクロールしても上に残る） ---------- */
-.site-nav {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: rgba(255, 255, 255, 0.98);
+/* ---------- 下部固定タブバー（全ページ共通） ---------- */
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 950;
+  background: var(--surface);
   border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
 }
-.site-nav-inner {
+.tab-bar-inner {
   max-width: 760px;
   margin: 0 auto;
   display: flex;
-  gap: 6px;
-  padding: 8px 12px;
 }
-.site-nav a {
+.tab-bar a {
   flex: 1 1 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 8px 4px;
+  gap: 2px;
+  min-height: 58px;
+  padding: 7px 1px 8px;
   text-decoration: none;
-  text-align: center;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 1rem;
-  line-height: 1.4;
-  background: var(--surface);
-  color: var(--text);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.3;
 }
-.site-nav a.current {
+.tab-bar a span { white-space: nowrap; }
+.tab-bar a svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.tab-bar a.current {
   background: var(--accent);
   color: var(--accent-text);
-  border-color: var(--accent);
   font-weight: 700;
-}
-/* スマホでは3つ＋2つの2段にして、文字が潰れないようにする */
-@media (max-width: 560px) {
-  .site-nav-inner { flex-wrap: wrap; }
-  .site-nav a { flex: 1 1 30%; }
 }
 
 /* ---------- 本体 ---------- */
@@ -555,6 +560,94 @@ footer {
   .profile-table td { line-height: 1.85; }
 }
 
+/* ---------- プロフィール：2人比較表 ---------- */
+/* ページ先頭のふたりの名前 */
+.compare-names {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.compare-names .profile-name {
+  flex: 1;
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.45;
+}
+.compare-name-sub {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* 項目｜ジャック｜アメリア の3列表 */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.compare-table th,
+.compare-table td {
+  text-align: left;
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: 1rem;
+  line-height: 1.8;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+.compare-table thead th {
+  font-weight: 700;
+  color: var(--text);
+  border-bottom: 2px solid var(--border);
+  padding-top: 2px;
+}
+.compare-table thead th.col-item { width: 22%; }
+.compare-table thead th.col-jack,
+.compare-table thead th.col-amelia { width: 39%; }
+.compare-table tbody th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.compare-table tbody tr:last-child th,
+.compare-table tbody tr:last-child td { border-bottom: none; }
+/* スマホでは3列をやめ、項目名の下に
+   「ジャック／アメリア」のラベル付きで値を縦に並べる */
+@media (max-width: 640px) {
+  .compare-table thead { display: none; }
+  .compare-table,
+  .compare-table tbody,
+  .compare-table tr,
+  .compare-table th,
+  .compare-table td { display: block; width: auto; }
+  .compare-table tr {
+    padding: 8px 0 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-table tbody tr:last-child { border-bottom: none; }
+  .compare-table tbody th {
+    border-bottom: none;
+    padding: 0 2px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.6;
+    margin-bottom: 2px;
+    color: var(--text);
+  }
+  .compare-table td {
+    border-bottom: none;
+    padding: 0 2px;
+    line-height: 1.85;
+  }
+  .compare-table td::before {
+    content: attr(data-label);
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-right: 8px;
+  }
+}
+
 /* プロフィール内の小見出し・補助要素 */
 h3.sub-title {
   font-size: 1.05rem;
@@ -654,7 +747,8 @@ h4.sub-sub-title {
 #to-top {
   position: fixed;
   right: 16px;
-  bottom: 16px;
+  /* 下部固定タブバーと重ならないよう、バーの少し上に置く */
+  bottom: calc(70px + env(safe-area-inset-bottom));
   z-index: 900;
   font-family: inherit;
   font-size: 1rem;
