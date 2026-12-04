@@ -1,13 +1,18 @@
 /* ============================================================
    共通デザイン
    白ベース＋黒アクセント、フォントは Zen Maru Gothic（Zen丸ゴシック）
-   （サイトタイトルだけ Monomaniac One、SS本文だけ しっぽり明朝）、スマホ対応
+   （サイトタイトルだけ Monomaniac One、
+     小見出しより小さい解説・補足の文字だけ LINE Seed JP）、スマホ対応
    初見でも迷わないよう、余白と見出しの階層をゆったり取った設計
    ============================================================ */
 /* フォントは Google Fonts から読み込む。
    Zen Maru Gothic はウェイト 400（本文）・500・700（見出し・太字）・900 を使用 */
 @import url('https://fonts.googleapis.com/css2?family=Monomaniac+One&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap');
+/* LINE Seed JP は Google Fonts には無いため、Fontsource（jsDelivr CDN）から
+   読み込む。小さい解説文字用にウェイト 400・700 を使用 */
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/line-seed-jp@5.2.1/400.css');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/line-seed-jp@5.2.1/700.css');
 
 :root {
   --bg: #ffffff;
@@ -25,6 +30,9 @@
   --jack-bg: #fbf4da;
   --amelia: #8e2f45;
   --amelia-bg: #faecee;
+  /* 小見出しより小さい解説・補足文字用のフォント */
+  --font-note: "LINE Seed JP", "Zen Maru Gothic", "Hiragino Sans",
+    "Noto Sans JP", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -48,6 +56,31 @@ body {
 }
 
 a { color: var(--accent); }
+
+/* ---------- 小さい解説・補足文字は LINE Seed JP ----------
+   本文・見出し・小見出しは Zen Maru Gothic のまま。
+   それより小さく添えられる説明文字（キャプション、メタ情報、注記、
+   フッター、バッジ・チップ類、タブバーのラベルなど）だけ、
+   すっきりした LINE Seed JP にして本文との差を出す */
+.tab-bar a,
+footer,
+.badge,
+.tag-list li,
+.name-chip,
+.gate-error,
+.gallery-grid figcaption,
+#lightbox-caption,
+.novel-item .novel-meta,
+.intro-sub,
+.intro-facts li,
+.group-label,
+.pair-table td.pair-head,
+.ss-card-meta,
+.ss-card-pages,
+#viewer-meta,
+#page-indicator {
+  font-family: var(--font-note);
+}
 
 /* ---------- 画像の保存対策（透かし以外でできる範囲） ----------
    全ページの画像に適用される。
