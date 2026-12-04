@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>プロフィール | JMデータベース</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -27,11 +27,6 @@
 <main>
   <h2 class="page-title">キャラクタープロフィール</h2>
 
-  <!-- 出会ってからの日数（じゃくめあDBのカウンターと同じ起点日 2021-01-15） -->
-  <div class="counter-card">
-    <p>出会って<span id="counter-days"></span>日目</p>
-  </div>
-
   <!-- 切り替えタブ -->
   <div class="profile-tabs" role="tablist">
     <button type="button" class="profile-tab current" data-target="panel-jack">Jack</button>
@@ -43,7 +38,7 @@
   <section id="panel-jack" class="profile-panel">
     <p class="profile-name">Jack Howl（ジャック・ハウル）</p>
 
-    <details class="accordion" open>
+    <details class="accordion">
       <summary>プロフィール</summary>
       <div class="accordion-body">
         <table class="profile-table">
@@ -63,7 +58,7 @@
           <tr><th>特技</th><td>スノーボード</td></tr>
           <tr><th>紹介文</th><td>アメリアと同じ新1年生。序列に厳しい硬派な不良。己の力を磨くことに余念がなく、他人と馴れ合うことを嫌う。</td></tr>
         </table>
-        <div class="accordion-foot"><button type="button" class="accordion-close">閉じる</button></div>
+        <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
       </div>
     </details>
 
@@ -80,7 +75,7 @@
           <tr><th>呼び名（ルク）</th><td>ムシュー・タフガイ</td></tr>
           <tr><th>呼び名（フロ）</th><td>ウニちゃん</td></tr>
         </table>
-        <div class="accordion-foot"><button type="button" class="accordion-close">閉じる</button></div>
+        <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
       </div>
     </details>
 
@@ -97,7 +92,7 @@
           <tr><th>発現時期</th><td>9歳か10歳</td></tr>
           <tr><th>備考欄</th><td>走るのは狼姿の方が断然気持ちいい。時速60～70キロで走れるため同じ時間でも変身してるほうが遠くに行ける。走る速度を利用すれば10メートル越えのジャンプができるのも気に入ってる。あたり一面に雪が積もった銀世界を力いっぱい駆け回るときなんかは最高の気分。</td></tr>
         </table>
-        <div class="accordion-foot"><button type="button" class="accordion-close">閉じる</button></div>
+        <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
       </div>
     </details>
 
@@ -108,7 +103,7 @@
           <tr><th>共通・ログインボーナス①</th><td>お、来たのか。トレーニングは毎日やらねえと意味がねえからな。サボんなよ。</td></tr>
           <tr><th>共通・ログインボーナス②</th><td>お前なかなか根性あるよな。……あ！？なんだよ。少し褒めたくらいでちょうしのんじゃねえ。</td></tr>
         </table>
-        <div class="accordion-foot"><button type="button" class="accordion-close">閉じる</button></div>
+        <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
       </div>
     </details>
 
@@ -118,7 +113,7 @@
   <section id="panel-amelia" class="profile-panel" hidden>
     <p class="profile-name">Amelia Harper（アメリア・ハーパー）</p>
 
-    <details class="accordion" open>
+    <details class="accordion">
       <summary>プロフィール</summary>
       <div class="accordion-body">
         <table class="profile-table">
@@ -138,7 +133,7 @@
           <tr><th>特技</th><td>手芸</td></tr>
           <tr><th>紹介文</th><td>ハーツラビュル寮の1年生。人前では笑顔で過ごしているが、実際は口下手で内気。誰かに愛されたいと願うも、自分を愛する方法さえ知らない。</td></tr>
         </table>
-        <div class="accordion-foot"><button type="button" class="accordion-close">閉じる</button></div>
+        <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
       </div>
     </details>
 
@@ -155,7 +150,7 @@
           <tr><th>呼び名（ルク）</th><td>ミス・クラルテ</td></tr>
           <tr><th>呼び名（フロ）</th><td>ウミホタルちゃん</td></tr>
         </table>
-        <div class="accordion-foot"><button type="button" class="accordion-close">閉じる</button></div>
+        <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
       </div>
     </details>
 
@@ -171,7 +166,7 @@
           <tr><th>代償</th><td>身体のどこかに「太陽の印」が刻まれる。（太陽の印は消えたプリンセスの象徴として忌避されている）</td></tr>
           <tr><th>備考欄</th><td>“塔の魔女”が使用したとされる古い系譜の魔法。「本当は、自分こそ救われたかった」という祈り。叶わなかった自身の願いを諦めて生まれた、自己犠牲による他者救済の言葉。太陽の印は現在発現時のみ、心臓付近に記されている。</td></tr>
         </table>
-        <div class="accordion-foot"><button type="button" class="accordion-close">閉じる</button></div>
+        <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
       </div>
     </details>
 
@@ -181,7 +176,7 @@
         <table class="profile-table">
           <tr><th>共通・ログインボーナス①</th><td>その努力は、きっと誰かが見てくれてるよ。……少なくとも、私はずっと見てるからね。</td></tr>
         </table>
-        <div class="accordion-foot"><button type="button" class="accordion-close">閉じる</button></div>
+        <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
       </div>
     </details>
 
@@ -213,7 +208,7 @@
           <tr><th>精神力</th><td><span class="param-bar"><span style="width:40%"></span></span>2</td></tr>
         </table>
         <p>特記事項：学習意欲が高い／提出物の期限厳守／時間を順守している／寮の規律遵守が徹底している</p>
-        <div class="accordion-foot"><button type="button" class="accordion-close">閉じる</button></div>
+        <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
       </div>
     </details>
   </section>
@@ -226,13 +221,13 @@
       <p>寮で暮らしながら、授業に部活に、にぎやかな毎日を送っています。</p>
     </div>
 
-    <details class="accordion" open>
+    <details class="accordion">
       <summary>ふたりを例えるなら</summary>
       <div class="accordion-body">
         <table class="profile-table">
           <tr><th>宝石</th><td>ラブラドライト</td></tr>
         </table>
-        <div class="accordion-foot"><button type="button" class="accordion-close">閉じる</button></div>
+        <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
       </div>
     </details>
 
@@ -244,7 +239,7 @@
           <tr><th>アーティスト</th><td>Mrs.GreenApple</td></tr>
           <tr><th>歌詞</th><td>寂しい夜隠れるシャイな君だけど</td></tr>
         </table>
-        <div class="accordion-foot"><button type="button" class="accordion-close">閉じる</button></div>
+        <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
       </div>
     </details>
   </section>
@@ -270,12 +265,6 @@
         if (det) det.open = false;
       });
     });
-    // 出会ってからの日数（起点日 2021-01-15 を1日目とする）
-    var start = new Date(2021, 0, 15);
-    var now = new Date();
-    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    var days = Math.floor((today - start) / 86400000) + 1;
-    document.getElementById('counter-days').textContent = days;
   })();
 </script>
 
