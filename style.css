@@ -74,6 +74,7 @@ footer,
 .pair-table td.pair-head,
 .ss-card-meta,
 .ss-card-pages,
+.link-card .link-note,
 #viewer-meta,
 #page-indicator {
   font-family: var(--font-note);
@@ -732,6 +733,7 @@ h4.sub-sub-title {
   margin-bottom: 12px;
 }
 .link-card .link-name { font-weight: 700; font-size: 1.02rem; }
+.link-card .link-note { color: var(--muted); font-size: 0.88rem; margin-left: 6px; }
 .link-card .link-arrow {
   color: var(--muted);
   font-size: 1.25rem;
