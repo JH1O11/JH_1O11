@@ -487,18 +487,8 @@ footer {
 }
 #novel-viewer { display: none; }
 #novel-viewer.open { display: block; }
-#novel-body {
-  white-space: pre-wrap;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 24px 20px;
-  /* SS本文だけ、しっぽり明朝で表示する（縦書き時もこの指定が引き継がれる） */
-  font-family: "Shippori Mincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro",
-    "Yu Mincho", "YuMincho", "MS PMincho", serif;
-  font-size: 1rem;
-  line-height: 2.1;
-}
+/* SSは画像投稿になったため、本文テキスト用の #novel-body ルールは廃止。
+   画像ビューアのスタイルは novels.html 内の専用スタイルで定義している */
 .back-button {
   font-family: inherit;
   font-size: 1rem;
