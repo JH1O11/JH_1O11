@@ -2,58 +2,38 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <!-- 検索避け：検索エンジンに登録しない -->
 <meta name="robots" content="noindex, nofollow">
-<title>ギャラリー | わたしの小さなサイト</title>
+<title>ギャラリー | JMデータベース</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="site-header">
-  <h1 class="site-title">わたしの小さなサイト</h1>
-  <p class="site-subtitle">紹介と、イラストと、小説の置き場</p>
+  <h1 class="site-title">JMデータベース</h1>
   <nav class="site-nav">
-    <a href="index.html">紹介</a>
+    <a href="index.html">ホーム</a>
     <a href="profile.html">プロフィール</a>
+    <a href="novels.html">SS</a>
     <a href="gallery.html" class="current">ギャラリー</a>
-    <a href="novels.html">SS・小説</a>
-    <a href="links.html">リンク</a>
+    <a href="links.html">アカウント</a>
   </nav>
 </header>
 
 <main>
-  <h2 class="section-title">イラストギャラリー</h2>
+  <h2 class="section-title">ギャラリー</h2>
   <p class="muted">タップすると大きく表示されます。</p>
 
-  <!-- 画像を増やすときは、images/ にファイルを置いて
-       下のような figure を1つ追加してください -->
-  <div class="gallery-grid" id="gallery-grid">
-    <figure data-caption="アメリア 1">
-      <img src="images/amelia-01.webp" alt="アメリアのイラスト 1">
-      <figcaption>アメリア 1</figcaption>
-    </figure>
-    <figure data-caption="アメリア 2">
-      <img src="images/amelia-02.webp" alt="アメリアのイラスト 2">
-      <figcaption>アメリア 2</figcaption>
-    </figure>
-    <figure data-caption="アメリア 3">
-      <img src="images/amelia-03.webp" alt="アメリアのイラスト 3">
-      <figcaption>アメリア 3</figcaption>
-    </figure>
-    <figure data-caption="アメリア 4">
-      <img src="images/amelia-04.webp" alt="アメリアのイラスト 4">
-      <figcaption>アメリア 4</figcaption>
-    </figure>
-    <figure data-caption="アメリア 5">
-      <img src="images/amelia-05.webp" alt="アメリアのイラスト 5">
-      <figcaption>アメリア 5</figcaption>
-    </figure>
-    <figure data-caption="アメリア 6">
-      <img src="images/amelia-06.webp" alt="アメリアのイラスト 6">
-      <figcaption>アメリア 6</figcaption>
-    </figure>
+  <!-- 分類タブ -->
+  <div class="profile-tabs" role="tablist">
+    <button type="button" class="profile-tab gallery-tab current" data-category="illust">イラスト</button>
+    <button type="button" class="profile-tab gallery-tab" data-category="template">テンプレート</button>
+    <button type="button" class="profile-tab gallery-tab" data-category="other">その他</button>
   </div>
+
+  <div class="gallery-grid" id="gallery-grid"></div>
+  <p class="muted" id="gallery-empty" hidden>まだありません</p>
 </main>
 
 <!-- 拡大表示 -->
@@ -68,26 +48,72 @@
 </div>
 
 <script>
+  /* ============================================================
+     ギャラリーのデータ
+     ★画像の追加はここ★
+     images/ にファイルを置いて、下の ITEMS に1行追加してください。
+     category は "illust"（イラスト）／"template"（テンプレート）／
+     "other"（その他）のどれかを指定します。
+     ============================================================ */
+  var ITEMS = [
+    { src: "images/amelia-01.webp", caption: "アメリア 1", category: "illust" },
+    { src: "images/amelia-02.webp", caption: "アメリア 2", category: "illust" },
+    { src: "images/amelia-03.webp", caption: "アメリア 3", category: "illust" },
+    { src: "images/amelia-04.webp", caption: "アメリア 4", category: "illust" },
+    { src: "images/amelia-05.webp", caption: "アメリア 5", category: "illust" },
+    { src: "images/amelia-06.webp", caption: "アメリア 6", category: "illust" }
+    // 例：{ src: "images/example.webp", caption: "説明", category: "template" },
+  ];
+  /* ============================================================
+     ギャラリーのデータここまで
+     ============================================================ */
+
   (function () {
-    var figures = Array.prototype.slice.call(
-      document.querySelectorAll('#gallery-grid figure'));
+    var grid = document.getElementById('gallery-grid');
+    var emptyNote = document.getElementById('gallery-empty');
     var lightbox = document.getElementById('lightbox');
     var img = document.getElementById('lightbox-img');
     var caption = document.getElementById('lightbox-caption');
+    var currentList = [];
     var current = 0;
 
+    function render(category) {
+      currentList = ITEMS.filter(function (it) { return it.category === category; });
+      grid.innerHTML = '';
+      emptyNote.hidden = currentList.length > 0;
+      currentList.forEach(function (it, i) {
+        var fig = document.createElement('figure');
+        var im = document.createElement('img');
+        im.src = it.src;
+        im.alt = it.caption;
+        var cap = document.createElement('figcaption');
+        cap.textContent = it.caption;
+        fig.appendChild(im);
+        fig.appendChild(cap);
+        fig.addEventListener('click', function () { show(i); });
+        grid.appendChild(fig);
+      });
+    }
+
     function show(i) {
-      current = (i + figures.length) % figures.length;
-      var f = figures[current];
-      img.src = f.querySelector('img').src;
-      caption.textContent = f.getAttribute('data-caption') || '';
+      if (currentList.length === 0) return;
+      current = (i + currentList.length) % currentList.length;
+      img.src = currentList[current].src;
+      caption.textContent = currentList[current].caption || '';
       lightbox.classList.add('open');
     }
     function hide() { lightbox.classList.remove('open'); }
 
-    figures.forEach(function (f, i) {
-      f.addEventListener('click', function () { show(i); });
+    var tabs = document.querySelectorAll('.gallery-tab');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        tabs.forEach(function (t) { t.classList.remove('current'); });
+        tab.classList.add('current');
+        hide();
+        render(tab.getAttribute('data-category'));
+      });
     });
+
     document.getElementById('lightbox-close').addEventListener('click', hide);
     document.getElementById('lightbox-prev').addEventListener('click', function () { show(current - 1); });
     document.getElementById('lightbox-next').addEventListener('click', function () { show(current + 1); });
@@ -100,10 +126,12 @@
       if (e.key === 'ArrowLeft') show(current - 1);
       if (e.key === 'ArrowRight') show(current + 1);
     });
+
+    render('illust');
   })();
 </script>
 
-<footer>わたしの小さなサイト</footer>
+<footer>JMデータベース</footer>
 
 </body>
 </html>
