@@ -1,9 +1,10 @@
 /* ============================================================
    共通デザイン
-   白ベース＋黒アクセント、丸みのあるフォント、スマホ対応
+   白ベース＋黒アクセント、フォントは Zen Kaku Gothic New
+   （サイトタイトルだけ Monomaniac One）、スマホ対応
    初見でも迷わないよう、余白と見出しの階層をゆったり取った設計
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Monomaniac+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
 
 :root {
   --bg: #ffffff;
@@ -33,7 +34,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans",
+  font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Hiragino Sans",
     "Noto Sans JP", sans-serif;
   font-size: 15px;
   line-height: 1.9;
@@ -61,6 +62,7 @@ img {
   text-align: center;
 }
 .site-title {
+  font-family: "Monomaniac One", "Zen Kaku Gothic New", sans-serif;
   font-size: 1.45rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -275,7 +277,11 @@ footer {
   padding: 32px 24px;
   background: var(--bg);
 }
-.gate-box h1 { font-size: 1.2rem; margin: 0 0 8px; }
+.gate-box h1 {
+  font-family: "Monomaniac One", "Zen Kaku Gothic New", sans-serif;
+  font-size: 1.2rem;
+  margin: 0 0 8px;
+}
 .gate-box input {
   width: 100%;
   font-size: 16px; /* iOSの自動ズーム防止 */
