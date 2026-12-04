@@ -648,19 +648,16 @@ footer {
 .compare-table thead th.col-item { width: 22%; }
 .compare-table thead th.col-jack,
 .compare-table thead th.col-amelia { width: 39%; }
-/* 列ヘッダーと列の背景にテーマカラーを敷き、視線が迷わないようにする */
+/* 色分けは補助として控えめに：列見出しの文字色と下線にだけ
+   テーマカラーを使い、セル全面の背景色は敷かない */
 .compare-table thead th.col-jack {
   color: var(--jack);
-  background: var(--jack-bg);
   border-bottom: 3px solid var(--jack);
 }
 .compare-table thead th.col-amelia {
   color: var(--amelia);
-  background: var(--amelia-bg);
   border-bottom: 3px solid var(--amelia);
 }
-.compare-table td.cell-jack { background: var(--jack-bg); }
-.compare-table td.cell-amelia { background: var(--amelia-bg); }
 /* アメリアのパラメータバーもテーマカラーに合わせる */
 .compare-table td.cell-amelia .param-bar > span { background: var(--amelia); }
 .compare-table tbody th {
@@ -669,54 +666,21 @@ footer {
 }
 .compare-table tbody tr:last-child th,
 .compare-table tbody tr:last-child td { border-bottom: none; }
-/* スマホでは3列をやめ、項目ごとに1枚のカードにする。
-   カード内は「色付き名前チップ＋値」のブロックを2人分、
-   テーマカラーの薄い背景で区切って並べ、誰の情報か一目で分かるようにする */
+/* スマホでもカード式や縦積みには変形させず、3列の表のまま表示する。
+   列幅の配分（項目名は狭め、2人の回答は均等）とフォントサイズ、
+   余白、折り返しの調整で、スマホ幅でも読めるようにする */
 @media (max-width: 640px) {
-  .compare-table thead { display: none; }
-  .compare-table,
-  .compare-table tbody,
-  .compare-table tr,
+  .compare-table thead th.col-item { width: 24%; }
+  .compare-table thead th.col-jack,
+  .compare-table thead th.col-amelia { width: 38%; }
   .compare-table th,
-  .compare-table td { display: block; width: auto; }
-  .compare-table tr {
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--bg);
-    padding: 10px 10px 12px;
-    margin-bottom: 12px;
-  }
-  .compare-table tbody tr:last-child { margin-bottom: 2px; }
-  .compare-table tbody th {
-    border-bottom: none;
-    padding: 0 2px 2px;
-    font-size: 0.98rem;
-    font-weight: 700;
-    line-height: 1.6;
-    color: var(--text);
-  }
   .compare-table td {
-    border-bottom: none;
-    border-radius: 8px;
-    padding: 8px 10px 10px;
-    margin-top: 8px;
-    line-height: 1.85;
+    padding: 7px 5px;
+    font-size: 0.84rem;
+    line-height: 1.7;
   }
-  /* 名前チップ：テーマカラーのピル型ラベルを値の上に置く */
-  .compare-table td::before {
-    content: attr(data-label);
-    display: block;
-    width: fit-content;
-    padding: 1px 12px;
-    border-radius: 999px;
-    color: #ffffff;
-    font-size: 0.8rem;
-    font-weight: 700;
-    line-height: 1.6;
-    margin-bottom: 4px;
-  }
-  .compare-table td.cell-jack::before { background: var(--jack); }
-  .compare-table td.cell-amelia::before { background: var(--amelia); }
+  .compare-table thead th { font-size: 0.88rem; }
+  .compare-table tbody th { font-size: 0.82rem; }
 }
 
 /* プロフィール内の小見出し・補助要素 */
