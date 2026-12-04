@@ -602,6 +602,25 @@ footer {
   border-top: 5px solid var(--amelia);
   background: var(--amelia-bg);
 }
+/* 紹介カードのロゴ：保存対策として <img> ではなく div の background-image で表示
+   （画像要素が無いため、長押し／右クリックの保存メニューが基本的に出ない）
+   白いプレート風の下地に紋章を中央配置する */
+.intro-logo {
+  height: 118px;
+  margin-bottom: 10px;
+  background-color: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.logo-jack { background-image: url("images/logo-jack.webp"); }
+.logo-amelia { background-image: url("images/logo-amelia.webp"); }
 .name-chip {
   display: inline-block;
   padding: 1px 12px;
