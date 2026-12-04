@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <!-- 検索避け：検索エンジンに登録しない -->
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>アカウント | JMデータベース</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -12,7 +13,6 @@
 
 <header class="site-header">
   <h1 class="site-title">JMデータベース</h1>
-  <p class="site-subtitle">創作データベース</p>
 </header>
 <nav class="site-nav">
   <div class="site-nav-inner">
@@ -26,21 +26,18 @@
 
 <main>
   <h2 class="page-title">アカウント</h2>
-  <p class="page-lead">SNSなどのリンク集です。カードをタップすると開きます。</p>
 
   <h2 class="section-title">SNS</h2>
   <!-- URLの差し替えはここ href="#" の部分を実際のアカウントのURLに書き換えてください（プレースホルダ） -->
   <a class="link-card" href="#" target="_blank" rel="noopener">
     <span>
       <span class="link-name">X（旧Twitter）</span>
-      <span class="link-note">（URLは仮のものです）</span>
     </span>
     <span class="link-arrow">›</span>
   </a>
   <a class="link-card" href="#" target="_blank" rel="noopener">
     <span>
       <span class="link-name">Instagram</span>
-      <span class="link-note">（URLは仮のものです）</span>
     </span>
     <span class="link-arrow">›</span>
   </a>
@@ -51,14 +48,12 @@
   <a class="link-card" href="#" target="_blank" rel="noopener">
     <span>
       <span class="link-name">（関連サイト1）</span>
-      <span class="link-note">（URLは仮のものです）</span>
     </span>
     <span class="link-arrow">›</span>
   </a>
   <a class="link-card" href="#" target="_blank" rel="noopener">
     <span>
       <span class="link-name">（関連サイト2）</span>
-      <span class="link-note">（URLは仮のものです）</span>
     </span>
     <span class="link-arrow">›</span>
   </a>
@@ -67,5 +62,18 @@
 
 <footer>JMデータベース</footer>
 
+
+<button type="button" id="to-top">トップへもどる</button>
+<script>
+  // ズーム・拡大の抑止：ピンチ等のジェスチャとCtrl+ホイール拡大を防ぐ
+  // （viewport の user-scalable=no と併用。ブラウザ仕様上、完全な禁止はできない範囲あり）
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('gesturechange', function (e) { e.preventDefault(); });
+  document.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+  // トップへもどるボタン
+  document.getElementById('to-top').addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
 </body>
 </html>

@@ -28,6 +28,7 @@ body {
   font-size: 16px;
   line-height: 1.9;
   -webkit-text-size-adjust: 100%;
+  touch-action: manipulation; /* ダブルタップズームを抑止 */
 }
 
 a { color: var(--accent); }
@@ -53,12 +54,6 @@ img {
   letter-spacing: 0.08em;
   margin: 0;
 }
-.site-subtitle {
-  color: var(--muted);
-  font-size: 0.85rem;
-  margin: 2px 0 0;
-}
-
 /* ---------- ナビ（スクロールしても上に残る） ---------- */
 .site-nav {
   position: sticky;
@@ -86,7 +81,7 @@ img {
   text-align: center;
   border: 1px solid var(--border);
   border-radius: 8px;
-  font-size: 0.92rem;
+  font-size: 1rem;
   line-height: 1.4;
   background: var(--surface);
   color: var(--text);
@@ -110,7 +105,7 @@ main {
   padding: 28px 20px 56px;
 }
 
-/* ページの見出しと導入文 */
+/* ページの見出し */
 .page-title {
   font-size: 1.35rem;
   font-weight: 700;
@@ -119,13 +114,6 @@ main {
   margin: 0 0 8px;
   line-height: 1.5;
 }
-.page-lead {
-  color: var(--muted);
-  font-size: 0.92rem;
-  margin: 0 0 24px;
-  padding-left: 17px;
-}
-
 /* ページ内の見出し */
 h2.section-title,
 h3.section-title {
@@ -156,7 +144,7 @@ h3.section-title:first-child { margin-top: 0; }
   margin: 0 0 4px;
   line-height: 1.5;
 }
-.muted { color: var(--muted); font-size: 0.9rem; }
+.muted { color: var(--muted); font-size: 1rem; }
 
 .tag-list {
   display: flex;
@@ -170,14 +158,14 @@ h3.section-title:first-child { margin-top: 0; }
   background: var(--surface-muted);
   border-radius: 8px;
   padding: 4px 12px;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
 }
 
 footer {
   border-top: 1px solid var(--border);
   text-align: center;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   padding: 24px 16px 36px;
 }
 
@@ -212,12 +200,6 @@ footer {
   float: right;
   color: var(--muted);
   font-weight: 400;
-}
-.guide-card .guide-desc {
-  display: block;
-  color: var(--muted);
-  font-size: 0.88rem;
-  line-height: 1.7;
 }
 
 /* ---------- アコーディオン（プロフィール用） ---------- */
@@ -283,7 +265,6 @@ footer {
   background: var(--bg);
 }
 .gate-box h1 { font-size: 1.2rem; margin: 0 0 8px; }
-.gate-box p { color: var(--muted); font-size: 0.9rem; }
 .gate-box input {
   width: 100%;
   font-size: 16px; /* iOSの自動ズーム防止 */
@@ -305,7 +286,7 @@ footer {
   border-radius: 8px;
   cursor: pointer;
 }
-.gate-error { color: #b00020; font-size: 0.85rem; min-height: 1.2em; }
+.gate-error { color: #b00020; font-size: 0.95rem; min-height: 1.2em; }
 
 /* ---------- ギャラリー ---------- */
 /* 分類タブ：セグメント型のボタン */
@@ -320,7 +301,7 @@ footer {
 .gallery-tab {
   flex: 1;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   min-height: 44px;
   padding: 10px 4px;
   border: none;
@@ -351,14 +332,22 @@ footer {
   background: var(--surface);
   cursor: pointer;
 }
-.gallery-grid img {
+/* グリッド画像：保存対策として <img> ではなく div の background-image で表示
+   （画像要素が無いため、長押し／右クリックの保存メニューが基本的に出ない） */
+.gallery-grid .gallery-thumb {
   width: 100%;
   aspect-ratio: 3 / 4;
-  object-fit: cover;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   display: block;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .gallery-grid figcaption {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   padding: 8px 10px;
   color: var(--text);
   line-height: 1.5;
@@ -376,19 +365,27 @@ footer {
   padding: 16px;
 }
 #lightbox.open { display: flex; }
-/* 拡大画像のラッパー＋透明オーバーレイ（保存対策）
-   画像の上に透明な層を重ね、画像自体を直接長押しできないようにする。
+/* 拡大表示のラッパー＋透明オーバーレイ（保存対策）
+   画像は <img> ではなく div の background-image で表示し、
+   さらに透明な層を重ねて表示エリアを直接長押しできないようにする。
    前後・閉じるボタンはこの層の外にあるので操作は妨げない */
 .lightbox-img-wrap {
   position: relative;
   line-height: 0;
   max-width: 100%;
 }
-#lightbox img {
-  max-width: 100%;
-  max-height: 74vh;
+/* 拡大画像：固定の表示ボックス内に background-size: contain で全体を表示 */
+#lightbox-img {
+  width: min(92vw, 900px);
+  height: 74vh;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
   border-radius: 8px;
-  display: block;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .lightbox-shield {
   position: absolute;
@@ -399,7 +396,7 @@ footer {
   user-select: none;
   -webkit-user-select: none;
 }
-#lightbox-caption { color: #fff; margin-top: 12px; font-size: 0.95rem; }
+#lightbox-caption { color: #fff; margin-top: 12px; font-size: 1rem; }
 .lightbox-nav { display: flex; gap: 12px; margin-top: 10px; }
 .lightbox-nav button {
   font-family: inherit;
@@ -446,13 +443,13 @@ footer {
 }
 .novel-item .novel-meta {
   display: block;
-  color: var(--muted);
-  font-size: 0.85rem;
+  color: var(--text);
+  font-size: 0.95rem;
   margin-top: 2px;
 }
 .badge {
   display: inline-block;
-  font-size: 0.72rem;
+  font-size: 0.85rem;
   line-height: 1.6;
   border: 1px solid var(--accent);
   border-radius: 6px;
@@ -473,7 +470,7 @@ footer {
 }
 .back-button {
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   min-height: 44px;
   padding: 8px 18px;
   border-radius: 8px;
@@ -494,7 +491,7 @@ footer {
 .profile-tab {
   flex: 1;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   min-height: 48px;
   padding: 10px 6px;
   border-radius: 8px;
@@ -536,7 +533,7 @@ footer {
   text-align: left;
   padding: 9px 6px;
   border-bottom: 1px solid var(--border);
-  font-size: 0.95rem;
+  font-size: 1rem;
   line-height: 1.8;
   vertical-align: top;
 }
@@ -557,12 +554,12 @@ h3.sub-title {
 }
 h3.sub-title:first-of-type { margin-top: 14px; }
 h4.sub-sub-title {
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: var(--muted);
   margin: 16px 0 4px;
 }
 .group-label {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   color: var(--muted);
   margin: 10px 0 2px;
 }
@@ -594,7 +591,7 @@ h4.sub-sub-title {
 .check-list li { margin: 4px 0; }
 .pair-table td.pair-head {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
 }
 
 /* ---------- アカウント（リンクカード） ---------- */
@@ -613,14 +610,47 @@ h4.sub-sub-title {
   margin-bottom: 12px;
 }
 .link-card .link-name { font-weight: 700; font-size: 1.02rem; }
-.link-card .link-note {
-  display: block;
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 400;
-}
 .link-card .link-arrow {
   color: var(--muted);
   font-size: 1.25rem;
   flex-shrink: 0;
 }
+
+/* ---------- アコーディオン右下の「閉じる」ボタン（プロフィール） ---------- */
+.accordion-foot {
+  text-align: right;
+  padding: 10px 0 4px;
+}
+.accordion-close {
+  font-family: inherit;
+  font-size: 1rem;
+  min-height: 44px;
+  padding: 8px 22px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* ---------- トップへもどるボタン（全ページ共通・右下固定） ---------- */
+#to-top {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 900;
+  font-family: inherit;
+  font-size: 1rem;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+#to-top::before { content: "↑ "; }
+
+/* ---------- ギャラリー：空カテゴリの表示 ---------- */
+#gallery-empty { font-size: 1rem; }

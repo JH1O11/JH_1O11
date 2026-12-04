@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <!-- 検索避け：検索エンジンに登録しない -->
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>SS | JMデータベース</title>
 <link rel="stylesheet" href="style.css">
 <style>
@@ -19,7 +20,7 @@
 .viewer-toolbar .back-button { margin-bottom: 0; }
 .vertical-toggle {
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   min-height: 44px;
   padding: 8px 18px;
   border-radius: 8px;
@@ -43,13 +44,17 @@
   line-height: 2.1;
   padding: 20px 24px;
 }
+#viewer-meta {
+  font-size: 1rem;
+  margin: 0 0 16px;
+  padding-left: 17px;
+}
 </style>
 </head>
 <body>
 
 <header class="site-header">
   <h1 class="site-title">JMデータベース</h1>
-  <p class="site-subtitle">創作データベース</p>
 </header>
 <nav class="site-nav">
   <div class="site-nav-inner">
@@ -65,8 +70,6 @@
   <!-- 一覧 -->
   <div id="novel-list">
     <h2 class="page-title">SS一覧</h2>
-    <p class="page-lead">タイトルをタップすると本文が読めます。</p>
-    <p class="muted">※いま載っている本文は、差し替え用のサンプル（プレースホルダ）です。実作品の原稿に差し替えて公開します。</p>
     <div id="novel-items"></div>
   </div>
 
@@ -77,7 +80,7 @@
       <button class="vertical-toggle" id="vertical-toggle" type="button" aria-pressed="false">縦書きにする</button>
     </div>
     <h2 class="page-title" id="viewer-title"></h2>
-    <p class="page-lead" id="viewer-meta"></p>
+    <p id="viewer-meta"></p>
     <div id="novel-body"></div>
   </div>
 </main>
@@ -188,5 +191,18 @@ var NOVELS = [
 
 <footer>JMデータベース</footer>
 
+
+<button type="button" id="to-top">トップへもどる</button>
+<script>
+  // ズーム・拡大の抑止：ピンチ等のジェスチャとCtrl+ホイール拡大を防ぐ
+  // （viewport の user-scalable=no と併用。ブラウザ仕様上、完全な禁止はできない範囲あり）
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('gesturechange', function (e) { e.preventDefault(); });
+  document.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+  // トップへもどるボタン
+  document.getElementById('to-top').addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
 </body>
 </html>

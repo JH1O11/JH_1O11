@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <!-- 検索避け：検索エンジンに登録しない -->
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>ギャラリー | JMデータベース</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -12,7 +13,6 @@
 
 <header class="site-header">
   <h1 class="site-title">JMデータベース</h1>
-  <p class="site-subtitle">創作データベース</p>
 </header>
 <nav class="site-nav">
   <div class="site-nav-inner">
@@ -26,7 +26,6 @@
 
 <main>
   <h2 class="page-title">ギャラリー</h2>
-  <p class="page-lead">上のボタンで分類を切り替えられます。画像をタップすると大きく表示されます。</p>
 
   <!-- 分類タブ -->
   <div class="gallery-tabs" role="tablist">
@@ -36,15 +35,17 @@
   </div>
 
   <div class="gallery-grid" id="gallery-grid"></div>
-  <p class="muted" id="gallery-empty" hidden>準備中です</p>
+  <p id="gallery-empty" hidden>準備中です</p>
 </main>
 
 <!-- 拡大表示 -->
 <div id="lightbox">
-  <!-- 保存対策：画像の上に透明な層（.lightbox-shield）を重ね、
-       画像自体を直接長押しできないようにしている -->
+  <!-- 保存対策：画像は <img> ではなく div の background-image で表示する。
+       画像要素そのものが無いため、長押し／右クリックの「画像を保存」
+       メニューが基本的に出ない。さらに透明な層（.lightbox-shield）を
+       重ねて、表示エリアを直接長押しできないようにしている -->
   <div class="lightbox-img-wrap">
-    <img id="lightbox-img" src="" alt="" draggable="false">
+    <div id="lightbox-img" role="img" aria-label=""></div>
     <div class="lightbox-shield" aria-hidden="true"></div>
   </div>
   <p id="lightbox-caption"></p>
@@ -80,7 +81,7 @@
     var grid = document.getElementById('gallery-grid');
     var emptyNote = document.getElementById('gallery-empty');
     var lightbox = document.getElementById('lightbox');
-    var img = document.getElementById('lightbox-img');
+    var stage = document.getElementById('lightbox-img');
     var caption = document.getElementById('lightbox-caption');
     var currentList = [];
     var current = 0;
@@ -91,13 +92,15 @@
       emptyNote.hidden = currentList.length > 0;
       currentList.forEach(function (it, i) {
         var fig = document.createElement('figure');
-        var im = document.createElement('img');
-        im.src = it.src;
-        im.alt = it.caption;
-        im.draggable = false; // 保存対策：画像のドラッグ禁止
+        // 保存対策：<img> は使わず、div の background-image で表示する
+        var thumb = document.createElement('div');
+        thumb.className = 'gallery-thumb';
+        thumb.style.backgroundImage = 'url("' + it.src + '")';
+        thumb.setAttribute('role', 'img');
+        thumb.setAttribute('aria-label', it.caption);
         var cap = document.createElement('figcaption');
         cap.textContent = it.caption;
-        fig.appendChild(im);
+        fig.appendChild(thumb);
         fig.appendChild(cap);
         fig.addEventListener('click', function () { show(i); });
         grid.appendChild(fig);
@@ -107,7 +110,9 @@
     function show(i) {
       if (currentList.length === 0) return;
       current = (i + currentList.length) % currentList.length;
-      img.src = currentList[current].src;
+      // 保存対策：<img> は使わず、div の background-image で表示する
+      stage.style.backgroundImage = 'url("' + currentList[current].src + '")';
+      stage.setAttribute('aria-label', currentList[current].caption || '');
       caption.textContent = currentList[current].caption || '';
       lightbox.classList.add('open');
     }
@@ -124,9 +129,14 @@
     });
 
     // 保存対策：画像の上での右クリック／長押しコンテキストメニューを抑止
-    // （グリッド画像・拡大画像の両方に効く）
+    // （グリッド・拡大の両方に効く。background-image 表示の div も対象）
     document.addEventListener('contextmenu', function (e) {
-      if (e.target && e.target.tagName === 'IMG') e.preventDefault();
+      var t = e.target;
+      if (!t) return;
+      if (t.tagName === 'IMG') { e.preventDefault(); return; }
+      if (t.closest && (t.closest('.gallery-thumb') || t.closest('.lightbox-img-wrap'))) {
+        e.preventDefault();
+      }
     });
 
     document.getElementById('lightbox-close').addEventListener('click', hide);
@@ -148,5 +158,18 @@
 
 <footer>JMデータベース</footer>
 
+
+<button type="button" id="to-top">トップへもどる</button>
+<script>
+  // ズーム・拡大の抑止：ピンチ等のジェスチャとCtrl+ホイール拡大を防ぐ
+  // （viewport の user-scalable=no と併用。ブラウザ仕様上、完全な禁止はできない範囲あり）
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('gesturechange', function (e) { e.preventDefault(); });
+  document.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+  // トップへもどるボタン
+  document.getElementById('to-top').addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
 </body>
 </html>
