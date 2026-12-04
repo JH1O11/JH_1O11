@@ -193,13 +193,136 @@ title / series / status と、pages にページ画像の
 ============================================================ */
 var NOVELS = [
   {
-    title: "（サンプル）画像SS",
-    series: "サンプル",
-    status: "サンプル",
+    title: "俺の勝ち",
+    series: "",
+    status: "",
     pages: [
-      "images/sample-01.webp",
-      "images/sample-02.webp",
-      "images/sample-03.webp"
+      "images/ss-orenokachi-01.webp",
+      "images/ss-orenokachi-02.webp",
+      "images/ss-orenokachi-03.webp"
+    ]
+  },
+  {
+    title: "汗と瓶",
+    series: "",
+    status: "",
+    pages: [
+      "images/ss-ase-to-bin-01.webp",
+      "images/ss-ase-to-bin-02.webp",
+      "images/ss-ase-to-bin-03.webp",
+      "images/ss-ase-to-bin-04.webp"
+    ]
+  },
+  {
+    title: "Moonnight",
+    series: "",
+    status: "",
+    pages: [
+      "images/ss-moonlight-01.webp",
+      "images/ss-moonlight-02.webp",
+      "images/ss-moonlight-03.webp",
+      "images/ss-moonlight-04.webp"
+    ]
+  },
+  {
+    title: "シナモンの誘惑",
+    series: "",
+    status: "",
+    pages: [
+      "images/ss-cinnamon-01.webp",
+      "images/ss-cinnamon-02.webp",
+      "images/ss-cinnamon-03.webp",
+      "images/ss-cinnamon-04.webp"
+    ]
+  },
+  {
+    title: "右足の靴紐",
+    series: "",
+    status: "",
+    pages: [
+      "images/ss-kutsuhimo-01.webp",
+      "images/ss-kutsuhimo-02.webp",
+      "images/ss-kutsuhimo-03.webp",
+      "images/ss-kutsuhimo-04.webp",
+      "images/ss-kutsuhimo-05.webp",
+      "images/ss-kutsuhimo-06.webp",
+      "images/ss-kutsuhimo-07.webp"
+    ]
+  },
+  {
+    title: "夕日が夜に溶けるまで",
+    series: "",
+    status: "",
+    pages: [
+      "images/ss-yuhi-01.webp",
+      "images/ss-yuhi-02.webp",
+      "images/ss-yuhi-03.webp",
+      "images/ss-yuhi-04.webp"
+    ]
+  },
+  {
+    title: "スノーグローブ",
+    series: "",
+    status: "",
+    pages: [
+      "images/ss-snowglobe-01.webp",
+      "images/ss-snowglobe-02.webp",
+      "images/ss-snowglobe-03.webp",
+      "images/ss-snowglobe-04.webp"
+    ]
+  },
+  {
+    title: "海と夏",
+    series: "",
+    status: "",
+    pages: [
+      "images/ss-umi-to-natsu-01.webp",
+      "images/ss-umi-to-natsu-02.webp",
+      "images/ss-umi-to-natsu-03.webp",
+      "images/ss-umi-to-natsu-04.webp",
+      "images/ss-umi-to-natsu-05.webp",
+      "images/ss-umi-to-natsu-06.webp",
+      "images/ss-umi-to-natsu-07.webp",
+      "images/ss-umi-to-natsu-08.webp",
+      "images/ss-umi-to-natsu-09.webp",
+      "images/ss-umi-to-natsu-10.webp",
+      "images/ss-umi-to-natsu-11.webp",
+      "images/ss-umi-to-natsu-12.webp",
+      "images/ss-umi-to-natsu-13.webp",
+      "images/ss-umi-to-natsu-14.webp",
+      "images/ss-umi-to-natsu-15.webp",
+      "images/ss-umi-to-natsu-16.webp"
+    ]
+  },
+  {
+    title: "笑顔を見続けられますように",
+    series: "",
+    status: "",
+    pages: [
+      "images/ss-egao-01.webp",
+      "images/ss-egao-02.webp",
+      "images/ss-egao-03.webp",
+      "images/ss-egao-04.webp",
+      "images/ss-egao-05.webp"
+    ]
+  },
+  {
+    title: "満月の指輪",
+    series: "",
+    status: "",
+    date: "2026.10.31",
+    pages: [
+      "images/ss-mangetsu-01.webp",
+      "images/ss-mangetsu-02.webp"
+    ]
+  },
+  {
+    title: "次は起こすからな",
+    series: "",
+    status: "",
+    pages: [
+      "images/ss-okosu-01.webp",
+      "images/ss-okosu-02.webp"
     ]
   }
 ];
@@ -246,7 +369,7 @@ SSデータここまで
     }
     var meta = document.createElement('span');
     meta.className = 'ss-card-meta';
-    meta.textContent = novel.series ? ('シリーズ：' + novel.series) : '';
+    meta.textContent = novel.series ? ('シリーズ：' + novel.series) : (novel.date ? novel.date : '');
     var pages = document.createElement('span');
     pages.className = 'ss-card-pages';
     pages.textContent = '全' + (novel.pages ? novel.pages.length : 0) + 'ページ';
