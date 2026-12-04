@@ -1,10 +1,15 @@
 /* ============================================================
    共通デザイン
-   白ベース＋黒アクセント、フォントはキウイ丸（Kiwi Maru）
-   （サイトタイトルだけ Monomaniac One）、スマホ対応
+   白ベース＋黒アクセント、フォントは LINE Seed JP
+   （サイトタイトルだけ Monomaniac One、SS本文だけ しっぽり明朝）、スマホ対応
    初見でも迷わないよう、余白と見出しの階層をゆったり取った設計
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Monomaniac+One&family=Kiwi+Maru:wght@300;400;500&display=swap');
+/* LINE Seed JP は Google Fonts には無いため、公式フォント（LY Corporation／
+   SIL Open Font License）を Fontsource 経由で jsDelivr CDN から読み込む。
+   ウェイトは 400（本文）と 700（見出し・太字）を使用 */
+@import url('https://fonts.googleapis.com/css2?family=Monomaniac+One&display=swap');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/line-seed-jp@5.2.1/400.css');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/line-seed-jp@5.2.1/700.css');
 
 :root {
   --bg: #ffffff;
@@ -34,8 +39,8 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: "Kiwi Maru", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN",
-    "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-family: "LINE Seed JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans",
+    "Noto Sans JP", sans-serif;
   font-size: 15px;
   line-height: 1.9;
   -webkit-text-size-adjust: 100%;
@@ -62,7 +67,7 @@ img {
   text-align: center;
 }
 .site-title {
-  font-family: "Monomaniac One", "Kiwi Maru", sans-serif;
+  font-family: "Monomaniac One", "LINE Seed JP", sans-serif;
   font-size: 1.45rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -279,7 +284,7 @@ footer {
   background: var(--bg);
 }
 .gate-box h1 {
-  font-family: "Monomaniac One", "Kiwi Maru", sans-serif;
+  font-family: "Monomaniac One", "LINE Seed JP", sans-serif;
   font-size: 1.2rem;
   margin: 0 0 8px;
 }
@@ -607,13 +612,11 @@ footer {
 }
 /* 紹介カードのロゴ：保存対策として <img> ではなく div の background-image で表示
    （画像要素が無いため、長押し／右クリックの保存メニューが基本的に出ない）
-   白いプレート風の下地に紋章を中央配置する */
+   ロゴ画像は外周の白を透過化してあるので、下地は付けず、
+   カードの色付き背景にそのまま紋章がなじむ。控えめな大きさで中央配置 */
 .intro-logo {
-  height: 118px;
-  margin-bottom: 10px;
-  background-color: #ffffff;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  height: 84px;
+  margin-bottom: 8px;
   background-size: contain;
   background-position: center;
   background-repeat: no-repeat;
@@ -622,8 +625,8 @@ footer {
   user-select: none;
   -webkit-user-select: none;
 }
-.logo-jack { background-image: url("images/logo-jack.webp"); }
-.logo-amelia { background-image: url("images/logo-amelia.webp"); }
+.logo-jack { background-image: url("images/logo-jack.webp?v=2"); }
+.logo-amelia { background-image: url("images/logo-amelia.webp?v=2"); }
 .name-chip {
   display: inline-block;
   padding: 1px 12px;
@@ -793,24 +796,25 @@ h4.sub-sub-title {
 /* ---------- アコーディオン内の「閉じる」ボタン（プロフィール） ---------- */
 .accordion-foot {
   text-align: center;
-  padding: 18px 0 6px;
+  padding: 14px 0 4px;
   margin-top: 8px;
   border-top: 1px solid var(--border);
 }
+/* 控えめな小型ボタン：幅いっぱいにせず、色も主張しない形にする。
+   ただしタップしやすいよう高さ44pxは確保する */
 .accordion-close {
-  display: block;
-  width: 100%;
-  max-width: 360px;
+  display: inline-block;
+  width: auto;
   margin: 0 auto;
   font-family: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  min-height: 52px;
-  padding: 12px 22px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  min-height: 44px;
+  padding: 8px 20px;
   border-radius: 8px;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--accent-text);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
   cursor: pointer;
 }
 

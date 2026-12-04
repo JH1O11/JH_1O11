@@ -7,13 +7,13 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>SS | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 <!-- SS本文用フォント：しっぽり明朝（このページの本文リーダーでのみ使用） -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* SSリーダー 縦書き／横書き切り替え（このページ専用） */
+/* SSリーダー 縦書き／横書き切り替え＋ページ送り（このページ専用） */
 .viewer-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -37,16 +37,59 @@
   background: var(--accent);
   color: var(--surface);
 }
+/* ページ送り：本文は固定高さの表示枠の中で、ページ単位にスクロール位置を
+   切り替えて表示する。スクロールバーは出さず、実際のスクロール操作も無効化 */
+#novel-body {
+  height: 70vh;
+  max-height: 560px;
+  /* width を明示しないと、縦書き時に箱が本文の全幅まで広がってしまうため固定する */
+  width: 100%;
+  /* 縦書き時に JS が幅を列の整数倍まで絞ることがあるので、その場合は中央寄せにする */
+  margin: 0 auto;
+  overflow: hidden;
+  scrollbar-width: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#novel-body::-webkit-scrollbar { display: none; }
 #novel-body.vertical {
   writing-mode: vertical-rl;
   text-orientation: mixed;
-  height: 70vh;
-  max-height: 560px;
-  overflow-x: auto;
-  overflow-y: hidden;
   font-size: 1.05rem;
   line-height: 2.1;
-  padding: 20px 24px;
+  /* 列の位相をそろえるため、左右（列の並ぶ方向）の余白は小さめにする。
+     ページ端で列が半分切れないよう、JS 側でも幅を列の整数倍に調整している */
+  padding-left: 6px;
+  padding-right: 6px;
+}
+/* ページ送りの操作バー */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+.pager-button {
+  font-family: inherit;
+  font-size: 1rem;
+  min-height: 44px;
+  min-width: 96px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+}
+.pager-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+#page-indicator {
+  font-size: 0.95rem;
+  color: var(--muted);
+  white-space: nowrap;
 }
 #viewer-meta {
   font-size: 1rem;
@@ -83,6 +126,11 @@
     <h2 class="page-title" id="viewer-title"></h2>
     <p id="viewer-meta"></p>
     <div id="novel-body"></div>
+    <div class="pager" id="pager">
+      <button class="pager-button" id="page-prev" type="button">← 前へ</button>
+      <span id="page-indicator">1 / 1</span>
+      <button class="pager-button" id="page-next" type="button">次へ →</button>
+    </div>
   </div>
 </main>
 
@@ -152,17 +200,166 @@ var NOVELS = [
     itemsEl.appendChild(btn);
   });
 
+  var bodyEl = document.getElementById('novel-body');
+  var prevBtn = document.getElementById('page-prev');
+  var nextBtn = document.getElementById('page-next');
+  var indicatorEl = document.getElementById('page-indicator');
+
+  /* ============================================================
+  ページ送り
+  本文は固定高さの枠の中でスクロール位置をページ単位に切り替える。
+  ページの境目は「行の高さ（横書き）／列の幅（縦書き）」の倍数にそろえるので、
+  境目で行や列が半分だけ見えることはない。
+  横書き：ページ送り＝下方向（通常のスクロールと同じ向き）
+  縦書き：本文は右から左へ流れるので、次ページ＝左方向。
+          scrollLeft の符号はブラウザで異なるため、実測で吸収する。
+  ============================================================ */
+  var currentPage = 0;
+  var totalPages = 1;
+
+  function isVertical() { return bodyEl.classList.contains('vertical'); }
+
+  /* 1ページ分の送り量（layoutPages で計算して保持する）。
+     行高（縦書きでは列の幅）の整数倍にそろえ、さらに枠の大きさ自体も
+     行・列が割り切れる寸法に調整するので、ページの端で行や列が
+     半分だけ見えることはない */
+  var stepPx = 1;
+
+  /* 枠の寸法を行・列の整数倍にそろえたうえで、ページ総数を数える */
+  function computeStep() {
+    var cs = window.getComputedStyle(bodyEl);
+    var line = parseFloat(cs.lineHeight);
+    if (isNaN(line)) line = 16;
+    var padTop = parseFloat(cs.paddingTop);
+    var padBottom = parseFloat(cs.paddingBottom);
+    var padLeft = parseFloat(cs.paddingLeft);
+    var padRight = parseFloat(cs.paddingRight);
+    var borderV = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+    var borderH = parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+    if (isVertical()) {
+      bodyEl.style.height = '';
+      bodyEl.style.width = ''; /* 一度 CSS の width:100% に戻してから測る */
+      /* 表示幅（padding box）が「開始側の余白＋列の整数倍」になるよう幅を決める。
+         これでページ送りの位相が列の境界と一致し、端で列が半分切れない */
+      var cols = Math.max(1, Math.floor((bodyEl.clientWidth - padRight) / line));
+      bodyEl.style.width = (cols * line + padRight + borderH) + 'px';
+      return cols * line;
+    }
+    bodyEl.style.width = '';
+    bodyEl.style.height = ''; /* 一度 CSS の height:70vh に戻してから測る */
+    /* 縦書きと同じ考え方：表示高さが「上余白＋行の整数倍」になるよう高さを決める */
+    var rows = Math.max(1, Math.floor((bodyEl.clientHeight - padTop) / line));
+    bodyEl.style.height = (rows * line + padTop + borderV) + 'px';
+    return rows * line;
+  }
+
+  /* 縦書き時の scrollLeft の向き（ブラウザ差）を実測する。
+     戻り値：正のオフセットに掛けると「次ページ方向」になる係数。
+     scrollLeft が負の値で進むブラウザ（Chrome等）では -1、
+     正の値で進むブラウザ（Firefox等）では +1 になる */
+  var verticalDir = null;
+  function measureVerticalDir() {
+    var saved = bodyEl.scrollLeft;
+    bodyEl.scrollLeft = 0;
+    bodyEl.scrollLeft = -1;
+    var mult;
+    if (bodyEl.scrollLeft < 0) {
+      mult = -1;
+    } else {
+      bodyEl.scrollLeft = 1;
+      mult = (bodyEl.scrollLeft > 0) ? 1 : -1;
+    }
+    bodyEl.scrollLeft = saved;
+    return mult;
+  }
+
+  /* ページ総数を数え直す（本文・モード・画面サイズが変わるたびに呼ぶ） */
+  function layoutPages() {
+    var step = computeStep();
+    stepPx = step;
+    var total;
+    if (isVertical()) {
+      if (verticalDir === null) verticalDir = measureVerticalDir();
+      total = Math.max(0, bodyEl.scrollWidth - bodyEl.clientWidth);
+    } else {
+      total = Math.max(0, bodyEl.scrollHeight - bodyEl.clientHeight);
+    }
+    totalPages = Math.max(1, Math.ceil(total / step - 0.001) + 1);
+    if (currentPage > totalPages - 1) currentPage = totalPages - 1;
+    if (currentPage < 0) currentPage = 0;
+    showPage(currentPage, true);
+  }
+
+  /* ページ p を表示する。ページ位置は step の倍数にそろえ、
+     最終ページだけは本文の末尾にぴったり合わせる */
+  function showPage(p, instant) {
+    var step = stepPx;
+    var behavior = instant ? 'auto' : 'smooth';
+    if (isVertical()) {
+      if (verticalDir === null) verticalDir = measureVerticalDir();
+      var maxOff = Math.max(0, bodyEl.scrollWidth - bodyEl.clientWidth);
+      var off = Math.min(p * step, maxOff);
+      bodyEl.scrollTo({ left: verticalDir * off, top: 0, behavior: behavior });
+    } else {
+      var maxTop = Math.max(0, bodyEl.scrollHeight - bodyEl.clientHeight);
+      var top = Math.min(p * step, maxTop);
+      bodyEl.scrollTo({ left: 0, top: top, behavior: behavior });
+    }
+    currentPage = p;
+    indicatorEl.textContent = (p + 1) + ' / ' + totalPages;
+    prevBtn.disabled = (p <= 0);
+    nextBtn.disabled = (p >= totalPages - 1);
+  }
+
+  function goNext() { if (currentPage < totalPages - 1) showPage(currentPage + 1, false); }
+  function goPrev() { if (currentPage > 0) showPage(currentPage - 1, false); }
+
+  nextBtn.addEventListener('click', goNext);
+  prevBtn.addEventListener('click', goPrev);
+
+  /* 本文タップ：右側＝次ページ、左側＝前ページ。
+     縦書きは読み方向（右→左）に合わせ、左側＝次ページ、右側＝前ページ。
+     テキスト選択中やドラッグした場合はページ送りしない */
+  bodyEl.addEventListener('click', function (e) {
+    var sel = window.getSelection();
+    if (sel && !sel.isCollapsed) return;
+    var rect = bodyEl.getBoundingClientRect();
+    var ratio = (e.clientX - rect.left) / rect.width;
+    if (isVertical()) {
+      if (ratio < 0.5) goNext(); else goPrev();
+    } else {
+      if (ratio >= 0.5) goNext(); else goPrev();
+    }
+  });
+  /* スクロール操作（ホイール／タッチ）ではページがずれないよう固定する */
+  bodyEl.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
+  bodyEl.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+
+  /* 画面サイズ・向きが変わったらページ計算をやり直す */
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    if (!viewerEl.classList.contains('open')) return;
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(layoutPages, 150);
+  });
+
   function openNovel(i) {
     var novel = NOVELS[i];
     document.getElementById('viewer-title').textContent = novel.title;
     document.getElementById('viewer-meta').textContent = novel.meta;
-    var bodyEl2 = document.getElementById('novel-body');
-    bodyEl2.textContent = novel.body;
-    bodyEl2.scrollLeft = 0;
-    bodyEl2.scrollTop = 0;
+    bodyEl.textContent = novel.body;
+    currentPage = 0; /* 話を切り替えたら1ページ目から */
     listEl.style.display = 'none';
     viewerEl.classList.add('open');
     window.scrollTo(0, 0);
+    /* フォント読み込み等で寸法が変わる場合に備え、二度なめて計算する */
+    layoutPages();
+    requestAnimationFrame(layoutPages);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        if (viewerEl.classList.contains('open')) layoutPages();
+      });
+    }
   }
 
   document.getElementById('back-button').addEventListener('click', function () {
@@ -172,20 +369,21 @@ var NOVELS = [
   });
 
   /* 縦書き／横書き切り替え（状態は sessionStorage に保存し、作品を変えても維持） */
-  var bodyEl = document.getElementById('novel-body');
   var toggleBtn = document.getElementById('vertical-toggle');
-  function applyVertical(isVertical) {
-    bodyEl.classList.toggle('vertical', isVertical);
-    toggleBtn.setAttribute('aria-pressed', isVertical ? 'true' : 'false');
-    toggleBtn.textContent = isVertical ? '横書きにする' : '縦書きにする';
+  function applyVertical(isV) {
+    bodyEl.classList.toggle('vertical', isV);
+    toggleBtn.setAttribute('aria-pressed', isV ? 'true' : 'false');
+    toggleBtn.textContent = isV ? '横書きにする' : '縦書きにする';
   }
   applyVertical(sessionStorage.getItem('ssVertical') === '1');
   toggleBtn.addEventListener('click', function () {
     var next = !bodyEl.classList.contains('vertical');
     applyVertical(next);
     sessionStorage.setItem('ssVertical', next ? '1' : '0');
-    bodyEl.scrollLeft = 0;
-    bodyEl.scrollTop = 0;
+    currentPage = 0; /* モードを変えたら1ページ目から数え直す */
+    verticalDir = null;
+    layoutPages();
+    requestAnimationFrame(layoutPages);
   });
 })();
 </script>
