@@ -490,6 +490,9 @@ footer {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 24px 20px;
+  /* SS本文だけ、しっぽり明朝で表示する（縦書き時もこの指定が引き継がれる） */
+  font-family: "Shippori Mincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro",
+    "Yu Mincho", "YuMincho", "MS PMincho", serif;
   font-size: 1rem;
   line-height: 2.1;
 }

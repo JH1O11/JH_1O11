@@ -8,6 +8,10 @@
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>SS | JMデータベース</title>
 <link rel="stylesheet" href="style.css?v=4">
+<!-- SS本文用フォント：しっぽり明朝（このページの本文リーダーでのみ使用） -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* SSリーダー 縦書き／横書き切り替え（このページ専用） */
 .viewer-toolbar {
@@ -48,6 +52,12 @@
   font-size: 1rem;
   margin: 0 0 16px;
   padding-left: 17px;
+}
+/* ビューア内で本文と一緒に表示される話タイトルも、本文と同じ明朝にそろえる */
+#viewer-title {
+  font-family: "Shippori Mincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro",
+    "Yu Mincho", "YuMincho", "MS PMincho", serif;
+  font-weight: 500;
 }
 </style>
 </head>
