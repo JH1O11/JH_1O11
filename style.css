@@ -109,7 +109,10 @@ img {
   bottom: 0;
   z-index: 950;
   background: var(--surface);
-  border-top: 1px solid var(--border);
+  /* 硬さを取るため、上の角を丸くし、境界線は薄い影に置き換える。
+     バーの形（幅いっぱい・高さ・セーフエリア対応）は変えない */
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.04), 0 -6px 18px rgba(0, 0, 0, 0.07);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .tab-bar-inner {
@@ -131,6 +134,8 @@ img {
   font-size: 0.82rem;
   font-weight: 500;
   line-height: 1.3;
+  /* 現在地ピル（::before）の配置基準。タップ範囲は従来どおり a 全体 */
+  position: relative;
 }
 .tab-bar a span { white-space: nowrap; }
 .tab-bar a svg {
@@ -138,10 +143,22 @@ img {
   height: 24px;
   flex-shrink: 0;
 }
+/* 現在地は黒ベタ反転をやめ、薄グレーの丸いピル背景＋濃い文字にする。
+   ピルは ::before でタブの内側に収め、アイコンと文字はその上に重ねる */
 .tab-bar a.current {
-  background: var(--accent);
-  color: var(--accent-text);
+  color: var(--text);
   font-weight: 700;
+}
+.tab-bar a.current::before {
+  content: "";
+  position: absolute;
+  inset: 5px 3px;
+  background: #e9e9e9;
+  border-radius: 999px;
+}
+.tab-bar a.current svg,
+.tab-bar a.current span {
+  position: relative;
 }
 
 /* ---------- 本体 ---------- */
