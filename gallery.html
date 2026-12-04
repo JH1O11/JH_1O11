@@ -12,28 +12,31 @@
 
 <header class="site-header">
   <h1 class="site-title">JMデータベース</h1>
-  <nav class="site-nav">
+  <p class="site-subtitle">創作データベース</p>
+</header>
+<nav class="site-nav">
+  <div class="site-nav-inner">
     <a href="index.html">ホーム</a>
     <a href="profile.html">プロフィール</a>
     <a href="novels.html">SS</a>
-    <a href="gallery.html" class="current">ギャラリー</a>
+    <a href="gallery.html" class="current" aria-current="page">ギャラリー</a>
     <a href="links.html">アカウント</a>
-  </nav>
-</header>
+  </div>
+</nav>
 
 <main>
-  <h2 class="section-title">ギャラリー</h2>
-  <p class="muted">タップすると大きく表示されます。</p>
+  <h2 class="page-title">ギャラリー</h2>
+  <p class="page-lead">上のボタンで分類を切り替えられます。画像をタップすると大きく表示されます。</p>
 
   <!-- 分類タブ -->
-  <div class="profile-tabs" role="tablist">
-    <button type="button" class="profile-tab gallery-tab current" data-category="illust">イラスト</button>
-    <button type="button" class="profile-tab gallery-tab" data-category="template">テンプレート</button>
-    <button type="button" class="profile-tab gallery-tab" data-category="other">その他</button>
+  <div class="gallery-tabs" role="tablist">
+    <button type="button" class="gallery-tab current" data-category="illust">イラスト</button>
+    <button type="button" class="gallery-tab" data-category="template">テンプレート</button>
+    <button type="button" class="gallery-tab" data-category="other">その他</button>
   </div>
 
   <div class="gallery-grid" id="gallery-grid"></div>
-  <p class="muted" id="gallery-empty" hidden>まだありません</p>
+  <p class="muted" id="gallery-empty" hidden>準備中です</p>
 </main>
 
 <!-- 拡大表示 -->
@@ -50,7 +53,7 @@
 <script>
   /* ============================================================
      ギャラリーのデータ
-     ★画像の追加はここ★
+     画像の追加はここ
      images/ にファイルを置いて、下の ITEMS に1行追加してください。
      category は "illust"（イラスト）／"template"（テンプレート）／
      "other"（その他）のどれかを指定します。

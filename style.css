@@ -1,6 +1,7 @@
 /* ============================================================
    共通デザイン
    白ベース＋黒アクセント、丸みのあるフォント、スマホ対応
+   初見でも迷わないよう、余白と見出しの階層をゆったり取った設計
    ============================================================ */
 @import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap');
 
@@ -13,7 +14,7 @@
   --border: #e3e3e3;
   --accent: #111111;
   --accent-text: #ffffff;
-  --radius: 14px;
+  --radius: 12px;
 }
 
 * { box-sizing: border-box; }
@@ -24,20 +25,20 @@ body {
   color: var(--text);
   font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans",
     "Noto Sans JP", sans-serif;
-  line-height: 1.8;
+  font-size: 16px;
+  line-height: 1.9;
   -webkit-text-size-adjust: 100%;
 }
 
 a { color: var(--accent); }
 
-/* ---------- ヘッダー／ナビ ---------- */
+/* ---------- ヘッダー ---------- */
 .site-header {
-  border-bottom: 1px solid var(--border);
-  padding: 20px 16px 12px;
+  padding: 22px 16px 14px;
   text-align: center;
 }
 .site-title {
-  font-size: 1.5rem;
+  font-size: 1.45rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   margin: 0;
@@ -45,21 +46,38 @@ a { color: var(--accent); }
 .site-subtitle {
   color: var(--muted);
   font-size: 0.85rem;
-  margin: 4px 0 0;
+  margin: 2px 0 0;
 }
+
+/* ---------- ナビ（スクロールしても上に残る） ---------- */
 .site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.98);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.site-nav-inner {
+  max-width: 760px;
+  margin: 0 auto;
   display: flex;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 14px;
+  gap: 6px;
+  padding: 8px 12px;
 }
 .site-nav a {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 4px;
   text-decoration: none;
+  text-align: center;
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 6px 18px;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
+  line-height: 1.4;
   background: var(--surface);
   color: var(--text);
 }
@@ -67,32 +85,67 @@ a { color: var(--accent); }
   background: var(--accent);
   color: var(--accent-text);
   border-color: var(--accent);
+  font-weight: 700;
+}
+/* スマホでは3つ＋2つの2段にして、文字が潰れないようにする */
+@media (max-width: 560px) {
+  .site-nav-inner { flex-wrap: wrap; }
+  .site-nav a { flex: 1 1 30%; }
 }
 
 /* ---------- 本体 ---------- */
 main {
-  max-width: 760px;
+  max-width: 720px;
   margin: 0 auto;
-  padding: 24px 16px 48px;
+  padding: 28px 20px 56px;
 }
-h2.section-title {
-  font-size: 1.15rem;
+
+/* ページの見出しと導入文 */
+.page-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  border-left: 5px solid var(--accent);
+  padding-left: 12px;
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+.page-lead {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin: 0 0 24px;
+  padding-left: 17px;
+}
+
+/* ページ内の見出し */
+h2.section-title,
+h3.section-title {
+  font-size: 1.12rem;
+  font-weight: 700;
   border-left: 5px solid var(--accent);
   padding-left: 10px;
-  margin: 32px 0 12px;
+  margin: 36px 0 14px;
+  line-height: 1.5;
 }
-h2.section-title:first-child { margin-top: 0; }
+h2.section-title:first-child,
+h3.section-title:first-child { margin-top: 0; }
 
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 18px 20px;
+  padding: 20px;
   margin-bottom: 16px;
 }
 .card p { margin: 6px 0; }
+.card p:first-child { margin-top: 0; }
+.card p:last-child { margin-bottom: 0; }
 
-.profile-name { font-size: 1.25rem; font-weight: 700; }
+.profile-name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+  line-height: 1.5;
+}
 .muted { color: var(--muted); font-size: 0.9rem; }
 
 .tag-list {
@@ -110,15 +163,93 @@ h2.section-title:first-child { margin-top: 0; }
   font-size: 0.9rem;
 }
 
-.link-list { padding-left: 1.2em; margin: 8px 0; }
-.link-list li { margin: 4px 0; }
-
 footer {
   border-top: 1px solid var(--border);
   text-align: center;
   color: var(--muted);
   font-size: 0.8rem;
-  padding: 20px 16px 32px;
+  padding: 24px 16px 36px;
+}
+
+/* ---------- ホーム：各ページへの案内カード ---------- */
+.guide-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 4px;
+}
+@media (max-width: 480px) {
+  .guide-grid { grid-template-columns: 1fr; }
+}
+.guide-card {
+  display: block;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  min-height: 44px;
+}
+.guide-card .guide-name {
+  display: block;
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-bottom: 2px;
+}
+.guide-card .guide-name::after {
+  content: "›";
+  float: right;
+  color: var(--muted);
+  font-weight: 400;
+}
+.guide-card .guide-desc {
+  display: block;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+/* ---------- アコーディオン（プロフィール用） ---------- */
+.accordion {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.accordion > summary {
+  list-style: none;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.02rem;
+  line-height: 1.5;
+  padding: 15px 44px 15px 18px;
+  min-height: 44px;
+  position: relative;
+  background: var(--surface);
+}
+.accordion > summary::-webkit-details-marker { display: none; }
+.accordion > summary::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg);
+}
+.accordion[open] > summary::after {
+  transform: translateY(-30%) rotate(-135deg);
+}
+.accordion[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+.accordion-body {
+  padding: 6px 18px 16px;
+  background: var(--bg);
 }
 
 /* ---------- 合言葉ゲート ---------- */
@@ -146,7 +277,7 @@ footer {
 .gate-box input {
   width: 100%;
   font-size: 16px; /* iOSの自動ズーム防止 */
-  padding: 10px 12px;
+  padding: 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   font-family: inherit;
@@ -154,7 +285,8 @@ footer {
 }
 .gate-box button {
   width: 100%;
-  padding: 10px;
+  padding: 12px;
+  min-height: 44px;
   font-size: 1rem;
   font-family: inherit;
   background: var(--accent);
@@ -166,6 +298,33 @@ footer {
 .gate-error { color: #b00020; font-size: 0.85rem; min-height: 1.2em; }
 
 /* ---------- ギャラリー ---------- */
+/* 分類タブ：セグメント型のボタン */
+.gallery-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface-muted);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 18px;
+}
+.gallery-tab {
+  flex: 1;
+  font-family: inherit;
+  font-size: 0.95rem;
+  min-height: 44px;
+  padding: 10px 4px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.gallery-tab.current {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
 .gallery-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -192,6 +351,7 @@ footer {
   font-size: 0.85rem;
   padding: 8px 10px;
   color: var(--text);
+  line-height: 1.5;
 }
 
 #lightbox {
@@ -208,7 +368,7 @@ footer {
 #lightbox.open { display: flex; }
 #lightbox img {
   max-width: 100%;
-  max-height: 78vh;
+  max-height: 74vh;
   border-radius: 8px;
 }
 #lightbox-caption { color: #fff; margin-top: 12px; font-size: 0.95rem; }
@@ -216,7 +376,8 @@ footer {
 .lightbox-nav button {
   font-family: inherit;
   font-size: 1rem;
-  padding: 6px 20px;
+  min-height: 44px;
+  padding: 8px 22px;
   border-radius: 8px;
   border: 1px solid #fff;
   background: transparent;
@@ -226,23 +387,45 @@ footer {
 
 /* ---------- 小説 ---------- */
 .novel-item {
+  position: relative;
+  display: block;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  padding: 16px 20px;
-  margin-bottom: 14px;
+  padding: 16px 40px 16px 18px;
+  margin-bottom: 12px;
   cursor: pointer;
   width: 100%;
   text-align: left;
   font-family: inherit;
   font-size: 1rem;
+  line-height: 1.7;
   color: var(--text);
 }
-.novel-item .novel-title { font-weight: 700; font-size: 1.05rem; }
-.novel-item .novel-meta { color: var(--muted); font-size: 0.85rem; }
+.novel-item::after {
+  content: "›";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 1.2rem;
+}
+.novel-item .novel-title {
+  display: block;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.novel-item .novel-meta {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 2px;
+}
 .badge {
   display: inline-block;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+  line-height: 1.6;
   border: 1px solid var(--accent);
   border-radius: 6px;
   padding: 0 8px;
@@ -258,59 +441,81 @@ footer {
   border-radius: var(--radius);
   padding: 24px 20px;
   font-size: 1rem;
-  line-height: 2;
+  line-height: 2.1;
 }
 .back-button {
   font-family: inherit;
   font-size: 0.95rem;
-  padding: 6px 18px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  cursor: pointer;
-  margin-bottom: 16px;
-}
-
-/* ---------- プロフィール ---------- */
-.profile-tabs {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-.profile-tab {
-  font-family: inherit;
-  font-size: 0.95rem;
-  padding: 6px 18px;
+  min-height: 44px;
+  padding: 8px 18px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
+  margin-bottom: 16px;
+}
+
+/* ---------- プロフィール ---------- */
+/* キャラ切り替えタブ */
+.profile-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.profile-tab {
+  flex: 1;
+  font-family: inherit;
+  font-size: 0.95rem;
+  min-height: 48px;
+  padding: 10px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1.4;
 }
 .profile-tab.current {
   background: var(--accent);
   color: var(--accent-text);
   border-color: var(--accent);
+  font-weight: 700;
 }
+
+/* 出会って○日目のカウンター */
+.counter-card {
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  margin-bottom: 18px;
+}
+.counter-card p { margin: 0; }
+.counter-card #counter-days {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0 0.15em;
+}
+
 .profile-table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 10px;
 }
 .profile-table th,
 .profile-table td {
   text-align: left;
-  padding: 6px 8px;
+  padding: 9px 6px;
   border-bottom: 1px solid var(--border);
   font-size: 0.95rem;
+  line-height: 1.8;
   vertical-align: top;
 }
 .profile-table th {
-  width: 7.5em;
+  width: 32%;
   color: var(--muted);
   font-weight: 500;
-  white-space: nowrap;
 }
 .profile-table tr:last-child th,
 .profile-table tr:last-child td { border-bottom: none; }
@@ -362,4 +567,32 @@ h4.sub-sub-title {
 .pair-table td.pair-head {
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+/* ---------- アカウント（リンクカード） ---------- */
+.link-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  min-height: 56px;
+  margin-bottom: 12px;
+}
+.link-card .link-name { font-weight: 700; font-size: 1.02rem; }
+.link-card .link-note {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.link-card .link-arrow {
+  color: var(--muted);
+  font-size: 1.25rem;
+  flex-shrink: 0;
 }

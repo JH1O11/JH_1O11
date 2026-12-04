@@ -20,7 +20,8 @@
 .vertical-toggle {
   font-family: inherit;
   font-size: 0.95rem;
-  padding: 6px 18px;
+  min-height: 44px;
+  padding: 8px 18px;
   border-radius: 8px;
   border: 1px solid var(--accent);
   background: var(--surface);
@@ -47,36 +48,38 @@
 <body>
 
 <header class="site-header">
-<h1 class="site-title">JMデータベース</h1>
-<p class="site-subtitle">創作データベース</p>
-<nav class="site-nav">
-<a href="index.html">ホーム</a>
-<a href="profile.html">プロフィール</a>
-<a href="novels.html" class="current">SS</a>
-<a href="gallery.html">ギャラリー</a>
-<a href="links.html">アカウント</a>
-</nav>
+  <h1 class="site-title">JMデータベース</h1>
+  <p class="site-subtitle">創作データベース</p>
 </header>
+<nav class="site-nav">
+  <div class="site-nav-inner">
+    <a href="index.html">ホーム</a>
+    <a href="profile.html">プロフィール</a>
+    <a href="novels.html" class="current" aria-current="page">SS</a>
+    <a href="gallery.html">ギャラリー</a>
+    <a href="links.html">アカウント</a>
+  </div>
+</nav>
 
 <main>
-<!-- 一覧 -->
-<div id="novel-list">
-<h2 class="section-title">SS一覧</h2>
-<p class="muted">タイトルをタップすると本文が読めます。</p>
-<p class="muted">※いま載っている本文は、差し替え用のサンプル（プレースホルダ）です。実作品の原稿に差し替えて公開します。</p>
-<div id="novel-items"></div>
-</div>
+  <!-- 一覧 -->
+  <div id="novel-list">
+    <h2 class="page-title">SS一覧</h2>
+    <p class="page-lead">タイトルをタップすると本文が読めます。</p>
+    <p class="muted">※いま載っている本文は、差し替え用のサンプル（プレースホルダ）です。実作品の原稿に差し替えて公開します。</p>
+    <div id="novel-items"></div>
+  </div>
 
-<!-- 本文ビューア -->
-<div id="novel-viewer">
-<div class="viewer-toolbar">
-<button class="back-button" id="back-button" type="button">← 一覧にもどる</button>
-<button class="vertical-toggle" id="vertical-toggle" type="button" aria-pressed="false">縦書きにする</button>
-</div>
-<h2 class="section-title" id="viewer-title"></h2>
-<p class="muted" id="viewer-meta"></p>
-<div id="novel-body"></div>
-</div>
+  <!-- 本文ビューア -->
+  <div id="novel-viewer">
+    <div class="viewer-toolbar">
+      <button class="back-button" id="back-button" type="button">← 一覧にもどる</button>
+      <button class="vertical-toggle" id="vertical-toggle" type="button" aria-pressed="false">縦書きにする</button>
+    </div>
+    <h2 class="page-title" id="viewer-title"></h2>
+    <p class="page-lead" id="viewer-meta"></p>
+    <div id="novel-body"></div>
+  </div>
 </main>
 
 <script>
@@ -89,97 +92,97 @@
 いま入っている本文はすべて「サンプル（プレースホルダ）」です。
 ============================================================ */
 var NOVELS = [
-{
-title: "（サンプル）寮の日常 その1",
-meta: "シリーズ：寮の日常 ／ サンプル本文です",
-status: "サンプル",
-body:
-"\n\n" +
-"放課後の談話室は、いつもより少しだけ静かだった。\n\n" +
-"窓の外では練習を終えた生徒たちが帰っていくのが見える。アメリアはソファのはしに座って、膝の上のぬいぐるみをなんとなく撫でていた。\n\n" +
-"「……おかえり、遅かったね」\n\n" +
-"（サンプル本文はここまでです）"
-},
-{
-title: "（サンプル）寮の日常 その2",
-meta: "シリーズ：寮の日常 ／ サンプル本文です",
-status: "サンプル",
-body:
-"\n\n" +
-"昼休みの食堂は、今日もにぎやかだった。\n\n" +
-"アメリアがトレーを持って席を探していると、窓際の席から小さく手を挙げるのが見えた。\n\n" +
-"「今日の授業、どうだった？」\n\n" +
-"（サンプル本文はここまでです）"
-},
-{
-title: "（サンプル）短いお話",
-meta: "単発 ／ サンプル本文です",
-status: "サンプル",
-body:
-"\n\n" +
-"これは短いお話のサンプルです。本文はこの部分にそのまま入ります。改行も反映されます。\n\n" +
-"（サンプル本文はここまでです）"
-}
+  {
+    title: "（サンプル）寮の日常 その1",
+    meta: "シリーズ：寮の日常 ／ サンプル本文です",
+    status: "サンプル",
+    body:
+      "\n\n" +
+      "放課後の談話室は、いつもより少しだけ静かだった。\n\n" +
+      "窓の外では練習を終えた生徒たちが帰っていくのが見える。アメリアはソファのはしに座って、膝の上のぬいぐるみをなんとなく撫でていた。\n\n" +
+      "「……おかえり、遅かったね」\n\n" +
+      "（サンプル本文はここまでです）"
+  },
+  {
+    title: "（サンプル）寮の日常 その2",
+    meta: "シリーズ：寮の日常 ／ サンプル本文です",
+    status: "サンプル",
+    body:
+      "\n\n" +
+      "昼休みの食堂は、今日もにぎやかだった。\n\n" +
+      "アメリアがトレーを持って席を探していると、窓際の席から小さく手を挙げるのが見えた。\n\n" +
+      "「今日の授業、どうだった？」\n\n" +
+      "（サンプル本文はここまでです）"
+  },
+  {
+    title: "（サンプル）短いお話",
+    meta: "単発 ／ サンプル本文です",
+    status: "サンプル",
+    body:
+      "\n\n" +
+      "これは短いお話のサンプルです。本文はこの部分にそのまま入ります。改行も反映されます。\n\n" +
+      "（サンプル本文はここまでです）"
+  }
 ];
 /* ============================================================
 小説データここまで
 ============================================================ */
 
 (function () {
-var listEl = document.getElementById('novel-list');
-var itemsEl = document.getElementById('novel-items');
-var viewerEl = document.getElementById('novel-viewer');
+  var listEl = document.getElementById('novel-list');
+  var itemsEl = document.getElementById('novel-items');
+  var viewerEl = document.getElementById('novel-viewer');
 
-NOVELS.forEach(function (novel, i) {
-var btn = document.createElement('button');
-btn.type = 'button';
-btn.className = 'novel-item';
-btn.innerHTML =
-'<span class="novel-title"></span>' +
-'<span class="badge"></span><br>' +
-'<span class="novel-meta"></span>';
-btn.querySelector('.novel-title').textContent = novel.title;
-btn.querySelector('.badge').textContent = novel.status;
-btn.querySelector('.novel-meta').textContent = novel.meta;
-btn.addEventListener('click', function () { openNovel(i);});
-itemsEl.appendChild(btn);
-});
+  NOVELS.forEach(function (novel, i) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'novel-item';
+    btn.innerHTML =
+      '<span class="novel-title"></span>' +
+      '<span class="badge"></span>' +
+      '<span class="novel-meta"></span>';
+    btn.querySelector('.novel-title').textContent = novel.title;
+    btn.querySelector('.badge').textContent = novel.status;
+    btn.querySelector('.novel-meta').textContent = novel.meta;
+    btn.addEventListener('click', function () { openNovel(i); });
+    itemsEl.appendChild(btn);
+  });
 
-function openNovel(i) {
-var novel = NOVELS[i];
-document.getElementById('viewer-title').textContent = novel.title;
-document.getElementById('viewer-meta').textContent = novel.meta;
-var bodyEl2 = document.getElementById('novel-body');
-bodyEl2.textContent = novel.body;
-bodyEl2.scrollLeft = 0;
-bodyEl2.scrollTop = 0;
-listEl.style.display = 'none';
-viewerEl.classList.add('open');
-window.scrollTo(0, 0);
-}
+  function openNovel(i) {
+    var novel = NOVELS[i];
+    document.getElementById('viewer-title').textContent = novel.title;
+    document.getElementById('viewer-meta').textContent = novel.meta;
+    var bodyEl2 = document.getElementById('novel-body');
+    bodyEl2.textContent = novel.body;
+    bodyEl2.scrollLeft = 0;
+    bodyEl2.scrollTop = 0;
+    listEl.style.display = 'none';
+    viewerEl.classList.add('open');
+    window.scrollTo(0, 0);
+  }
 
-document.getElementById('back-button').addEventListener('click', function () {
-viewerEl.classList.remove('open');
-listEl.style.display = '';
-window.scrollTo(0, 0);
-});
+  document.getElementById('back-button').addEventListener('click', function () {
+    viewerEl.classList.remove('open');
+    listEl.style.display = '';
+    window.scrollTo(0, 0);
+  });
 
-/* 縦書き／横書き切り替え（状態は sessionStorage に保存し、作品を変えても維持） */
-var bodyEl = document.getElementById('novel-body');
-var toggleBtn = document.getElementById('vertical-toggle');
-function applyVertical(isVertical) {
-bodyEl.classList.toggle('vertical', isVertical);
-toggleBtn.setAttribute('aria-pressed', isVertical ? 'true' : 'false');
-toggleBtn.textContent = isVertical ? '横書きにする' : '縦書きにする';
-}
-applyVertical(sessionStorage.getItem('ssVertical') === '1');
-toggleBtn.addEventListener('click', function () {
-var next = !bodyEl.classList.contains('vertical');
-applyVertical(next);
-sessionStorage.setItem('ssVertical', next ? '1' : '0');
-bodyEl.scrollLeft = 0;
-bodyEl.scrollTop = 0;
-});
+  /* 縦書き／横書き切り替え（状態は sessionStorage に保存し、作品を変えても維持） */
+  var bodyEl = document.getElementById('novel-body');
+  var toggleBtn = document.getElementById('vertical-toggle');
+  function applyVertical(isVertical) {
+    bodyEl.classList.toggle('vertical', isVertical);
+    toggleBtn.setAttribute('aria-pressed', isVertical ? 'true' : 'false');
+    toggleBtn.textContent = isVertical ? '横書きにする' : '縦書きにする';
+  }
+  applyVertical(sessionStorage.getItem('ssVertical') === '1');
+  toggleBtn.addEventListener('click', function () {
+    var next = !bodyEl.classList.contains('vertical');
+    applyVertical(next);
+    sessionStorage.setItem('ssVertical', next ? '1' : '0');
+    bodyEl.scrollLeft = 0;
+    bodyEl.scrollTop = 0;
+  });
 })();
 </script>
 

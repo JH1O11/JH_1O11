@@ -12,7 +12,7 @@
 
 <!-- ============================================================
      合言葉ゲート（簡易パスワード）
-     ★合言葉の変更はここ★ 下の PASSWORD の値を書き換えてください
+     合言葉の変更はここ 下の PASSWORD の値を書き換えてください
      注意：これは「目隠し」程度の仕組みで、本当のセキュリティでは
      ありません。ページのソースを見れば合言葉も中身も分かります。
      秘密の情報を置く用途には使わないでください。
@@ -27,9 +27,9 @@
   </div>
 </div>
 <script>
-  // ★★★ 合言葉はここで変更できます ★★★
+  //  合言葉はここで変更できます 
   var PASSWORD = "amelia";
-  // ★★★ ここまで ★★★
+  //  ここまで 
 
   (function () {
     var overlay = document.getElementById('gate-overlay');
@@ -58,23 +58,45 @@
 
 <header class="site-header">
   <h1 class="site-title">JMデータベース</h1>
-  <nav class="site-nav">
-    <a href="index.html" class="current">ホーム</a>
+  <p class="site-subtitle">創作データベース</p>
+</header>
+<nav class="site-nav">
+  <div class="site-nav-inner">
+    <a href="index.html" class="current" aria-current="page">ホーム</a>
     <a href="profile.html">プロフィール</a>
     <a href="novels.html">SS</a>
     <a href="gallery.html">ギャラリー</a>
     <a href="links.html">アカウント</a>
-  </nav>
-</header>
+  </div>
+</nav>
 
 <main>
-  <h2 class="section-title">このサイトについて</h2>
-  <!-- ★説明文はここを書き換えてください（プレースホルダ）★
-       サイトの説明文は後で考えるため、いまは仮の文を置いています。
-       下の <p> の中身を、考えた文章に差し替えてください。 -->
+  <h2 class="page-title">このサイトについて</h2>
+  <p class="page-lead">ここは、ジャックとアメリアの創作をまとめた小さな置き場です。</p>
+
   <div class="card">
-    <p>（このサイトについての説明文をここに書きます。プレースホルダなので、あとで自由に書き換えてください。）</p>
-    <p class="muted">プロフィール、SS、ギャラリー、アカウントへのリンクをまとめた場所です。上のメニューから、それぞれのページに移動できます。</p>
+    <p>JMデータベースは、ジャックとアメリアの創作をまとめた小さな置き場です。プロフィール、SS、イラスト、テンプレートを置いています。</p>
+    <p class="muted">※説明文は後で追加予定です。</p>
+  </div>
+
+  <h2 class="section-title">各ページの案内</h2>
+  <div class="guide-grid">
+    <a class="guide-card" href="profile.html">
+      <span class="guide-name">プロフィール</span>
+      <span class="guide-desc">ジャックとアメリアのキャラクター資料</span>
+    </a>
+    <a class="guide-card" href="novels.html">
+      <span class="guide-name">SS</span>
+      <span class="guide-desc">短いお話の一覧と本文</span>
+    </a>
+    <a class="guide-card" href="gallery.html">
+      <span class="guide-name">ギャラリー</span>
+      <span class="guide-desc">イラストやテンプレートの置き場</span>
+    </a>
+    <a class="guide-card" href="links.html">
+      <span class="guide-name">アカウント</span>
+      <span class="guide-desc">SNSなどのリンク集</span>
+    </a>
   </div>
 </main>
 
