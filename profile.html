@@ -177,7 +177,9 @@
       };
     })();
 
-    // 「✕ 閉じる」で閉じた時、そのセクションの見出し位置まで画面を戻すスクロール。
+    // 見出し位置へのスムーズスクロール（開く時と「✕ 閉じる」で戻る時で共用）。
+    // 開閉アニメーションと同じ長さ・同じイージングで動かすので、
+    // 画面のスクロールとアコーディオンの開閉が一体になって見える。
     // 実行中のものがあれば止める（ユーザーがホイール／タッチで動かした場合も止める）。
     var scrollAnimId = null;
     function cancelScrollBack() {
@@ -185,26 +187,44 @@
       window.removeEventListener('wheel', cancelScrollBack);
       window.removeEventListener('touchmove', cancelScrollBack);
     }
-    function scrollBackToSummary(det) {
-      cancelScrollBack();
+    // そのセクションの見出しが画面上部（少しだけ余白）に来るスクロール位置
+    function summaryTargetY(det) {
       var OFFSET = 8; // 見出しが画面最上部にぴったり張り付かないよう少し空ける
-      var targetY = Math.max(0, det.getBoundingClientRect().top + window.pageYOffset - OFFSET);
-      // 見出しがすでに画面内に見えている場合は無理に動かさない
-      if (window.pageYOffset <= targetY + 1) return;
+      return Math.max(0, det.getBoundingClientRect().top + window.pageYOffset - OFFSET);
+    }
+    function animateScrollToSummary(det, onlyIfAbove) {
+      cancelScrollBack();
+      var targetY = summaryTargetY(det);
+      // 戻る時だけ：見出しがすでに画面内に見えている場合は無理に動かさない
+      if (onlyIfAbove && window.pageYOffset <= targetY + 1) return;
       // アニメーション不可・モーション軽減設定時は即座に移動
       if (!canAnimate || reduceMotion) { window.scrollTo(0, targetY); return; }
       var startY = window.pageYOffset;
+      if (Math.abs(targetY - startY) <= 1) return; // ほぼ目的位置なら動かさない
       var startTime = null;
       window.addEventListener('wheel', cancelScrollBack, { passive: true });
       window.addEventListener('touchmove', cancelScrollBack, { passive: true });
       function step(now) {
         if (startTime === null) startTime = now;
         var t = Math.min(1, (now - startTime) / DURATION);
-        window.scrollTo(0, Math.round(startY + (targetY - startY) * easeFn(t)));
+        // 目標は毎フレーム取り直す（他のアコーディオンの開閉で
+        // 見出しの文書上の位置が動いても、正しい位置に着地する）
+        var ty = summaryTargetY(det);
+        window.scrollTo(0, Math.round(startY + (ty - startY) * easeFn(t)));
         if (t < 1) { scrollAnimId = requestAnimationFrame(step); }
         else { cancelScrollBack(); }
       }
       scrollAnimId = requestAnimationFrame(step);
+    }
+    // 「✕ 閉じる」で閉じた時、そのセクションの見出し位置まで画面を戻す
+    function scrollBackToSummary(det) {
+      animateScrollToSummary(det, true);
+    }
+    // トグルを開いた時、そのセクションの見出しが画面上部に来るようスクロールする。
+    // 見出し自体は自分の開閉アニメーションでは位置が変わらないので、
+    // 開くのと同時にスクロールを始めると自然に連動する
+    function scrollToSummaryOnOpen(det) {
+      animateScrollToSummary(det, false);
     }
 
     function animateAccordion(det, opening) {
@@ -262,15 +282,23 @@
       setTimeout(finish, DURATION + 200); // onfinishが来ない場合の保険
     }
 
-    // 見出しクリック：デフォルトの即時開閉を止めてアニメーションで開閉
+    // 見出しクリック：デフォルトの即時開閉を止めてアニメーションで開閉。
+    // 開く時は、開くアニメーションと同時にそのセクションの見出しが
+    // 画面上部へ来るようスムーズにスクロールし、開いた内容を先頭から見せる。
+    // 閉じる時（見出しクリック）はスクロールしない（従来どおり）。
     document.querySelectorAll('.accordion > summary').forEach(function (sum) {
       sum.addEventListener('click', function (e) {
         e.preventDefault();
-        cancelScrollBack(); // 見出し操作時はスクロール追従しない（現状維持）
         var det = sum.parentElement;
         if (!det) return;
         var headingOpen = (typeof det._accTarget === 'boolean') ? det._accTarget : det.open;
-        animateAccordion(det, !headingOpen);
+        if (!headingOpen) {
+          animateAccordion(det, true);
+          scrollToSummaryOnOpen(det);
+        } else {
+          cancelScrollBack(); // 閉じる操作時は実行中の追従スクロールを止める
+          animateAccordion(det, false);
+        }
       });
     });
 
