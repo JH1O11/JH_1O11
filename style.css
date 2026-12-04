@@ -60,10 +60,9 @@ a { color: var(--accent); }
 /* ---------- 小さい解説・補足文字は LINE Seed JP ----------
    本文・見出し・小見出しは Zen Maru Gothic のまま。
    それより小さく添えられる説明文字（キャプション、メタ情報、注記、
-   フッター、バッジ・チップ類など）だけ、
+   バッジ・チップ類など）だけ、
    すっきりした LINE Seed JP にして本文との差を出す。
-   ※下部タブバーのラベルは対象外（本文と同じ Zen Maru Gothic に統一） */
-footer,
+   ※下部タブバーのラベルとフッターは対象外（本文と同じ Zen Maru Gothic に統一） */
 .badge,
 .tag-list li,
 .gate-error,
