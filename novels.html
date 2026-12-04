@@ -7,6 +7,42 @@
 <meta name="robots" content="noindex, nofollow">
 <title>SS・小説 | わたしの小さなサイト</title>
 <link rel="stylesheet" href="style.css">
+<style>
+/* SSリーダー 縦書き／横書き切り替え（このページ専用） */
+.viewer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.viewer-toolbar .back-button { margin-bottom: 0; }
+.vertical-toggle {
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 6px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+}
+.vertical-toggle[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--surface);
+}
+#novel-body.vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  height: 70vh;
+  max-height: 560px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-size: 1.05rem;
+  line-height: 2.1;
+  padding: 20px 24px;
+}
+</style>
 </head>
 <body>
 
@@ -33,7 +69,10 @@
 
 <!-- 本文ビューア -->
 <div id="novel-viewer">
+<div class="viewer-toolbar">
 <button class="back-button" id="back-button" type="button">← 一覧にもどる</button>
+<button class="vertical-toggle" id="vertical-toggle" type="button" aria-pressed="false">縦書きにする</button>
+</div>
 <h2 class="section-title" id="viewer-title"></h2>
 <p class="muted" id="viewer-meta"></p>
 <div id="novel-body"></div>
@@ -110,7 +149,10 @@ function openNovel(i) {
 var novel = NOVELS[i];
 document.getElementById('viewer-title').textContent = novel.title;
 document.getElementById('viewer-meta').textContent = novel.meta;
-document.getElementById('novel-body').textContent = novel.body;
+var bodyEl2 = document.getElementById('novel-body');
+bodyEl2.textContent = novel.body;
+bodyEl2.scrollLeft = 0;
+bodyEl2.scrollTop = 0;
 listEl.style.display = 'none';
 viewerEl.classList.add('open');
 window.scrollTo(0, 0);
@@ -120,6 +162,23 @@ document.getElementById('back-button').addEventListener('click', function () {
 viewerEl.classList.remove('open');
 listEl.style.display = '';
 window.scrollTo(0, 0);
+});
+
+/* 縦書き／横書き切り替え（状態は sessionStorage に保存し、作品を変えても維持） */
+var bodyEl = document.getElementById('novel-body');
+var toggleBtn = document.getElementById('vertical-toggle');
+function applyVertical(isVertical) {
+bodyEl.classList.toggle('vertical', isVertical);
+toggleBtn.setAttribute('aria-pressed', isVertical ? 'true' : 'false');
+toggleBtn.textContent = isVertical ? '横書きにする' : '縦書きにする';
+}
+applyVertical(sessionStorage.getItem('ssVertical') === '1');
+toggleBtn.addEventListener('click', function () {
+var next = !bodyEl.classList.contains('vertical');
+applyVertical(next);
+sessionStorage.setItem('ssVertical', next ? '1' : '0');
+bodyEl.scrollLeft = 0;
+bodyEl.scrollTop = 0;
 });
 })();
 </script>
