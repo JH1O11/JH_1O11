@@ -15,6 +15,12 @@
   --accent: #111111;
   --accent-text: #ffffff;
   --radius: 12px;
+  /* プロフィール比較用のテーマカラー
+     ジャック＝月を思わせるゴールド系、アメリア＝ハートを思わせるボルドー系 */
+  --jack: #8c6d1d;
+  --jack-bg: #fbf4da;
+  --amelia: #8e2f45;
+  --amelia-bg: #faecee;
 }
 
 * { box-sizing: border-box; }
@@ -561,22 +567,60 @@ footer {
 }
 
 /* ---------- プロフィール：2人比較表 ---------- */
-/* ページ先頭のふたりの名前 */
-.compare-names {
+/* ページ先頭のふたりの紹介カード（色分け＋色の凡例を兼ねる） */
+.intro-cards {
   display: flex;
   gap: 12px;
   margin-bottom: 16px;
 }
-.compare-names .profile-name {
-  flex: 1;
-  margin: 0;
-  font-size: 1.15rem;
+.intro-card {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px 10px;
+}
+.intro-card.intro-jack {
+  border-top: 5px solid var(--jack);
+  background: var(--jack-bg);
+}
+.intro-card.intro-amelia {
+  border-top: 5px solid var(--amelia);
+  background: var(--amelia-bg);
+}
+.name-chip {
+  display: inline-block;
+  padding: 1px 12px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.chip-jack { background: var(--jack); }
+.chip-amelia { background: var(--amelia); }
+.intro-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 8px 0 0;
   line-height: 1.45;
 }
-.compare-name-sub {
+.intro-sub {
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--muted);
+  margin: 0;
+  line-height: 1.5;
+}
+.intro-facts {
+  list-style: none;
+  margin: 8px 0 2px;
+  padding: 8px 0 0;
+  border-top: 1px dashed var(--border);
+}
+.intro-facts li {
+  font-size: 0.95rem;
+  line-height: 1.7;
 }
 
 /* 項目｜ジャック｜アメリア の3列表 */
@@ -604,14 +648,30 @@ footer {
 .compare-table thead th.col-item { width: 22%; }
 .compare-table thead th.col-jack,
 .compare-table thead th.col-amelia { width: 39%; }
+/* 列ヘッダーと列の背景にテーマカラーを敷き、視線が迷わないようにする */
+.compare-table thead th.col-jack {
+  color: var(--jack);
+  background: var(--jack-bg);
+  border-bottom: 3px solid var(--jack);
+}
+.compare-table thead th.col-amelia {
+  color: var(--amelia);
+  background: var(--amelia-bg);
+  border-bottom: 3px solid var(--amelia);
+}
+.compare-table td.cell-jack { background: var(--jack-bg); }
+.compare-table td.cell-amelia { background: var(--amelia-bg); }
+/* アメリアのパラメータバーもテーマカラーに合わせる */
+.compare-table td.cell-amelia .param-bar > span { background: var(--amelia); }
 .compare-table tbody th {
   color: var(--muted);
   font-weight: 500;
 }
 .compare-table tbody tr:last-child th,
 .compare-table tbody tr:last-child td { border-bottom: none; }
-/* スマホでは3列をやめ、項目名の下に
-   「ジャック／アメリア」のラベル付きで値を縦に並べる */
+/* スマホでは3列をやめ、項目ごとに1枚のカードにする。
+   カード内は「色付き名前チップ＋値」のブロックを2人分、
+   テーマカラーの薄い背景で区切って並べ、誰の情報か一目で分かるようにする */
 @media (max-width: 640px) {
   .compare-table thead { display: none; }
   .compare-table,
@@ -620,32 +680,43 @@ footer {
   .compare-table th,
   .compare-table td { display: block; width: auto; }
   .compare-table tr {
-    padding: 8px 0 10px;
-    border-bottom: 1px solid var(--border);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    padding: 10px 10px 12px;
+    margin-bottom: 12px;
   }
-  .compare-table tbody tr:last-child { border-bottom: none; }
+  .compare-table tbody tr:last-child { margin-bottom: 2px; }
   .compare-table tbody th {
     border-bottom: none;
-    padding: 0 2px;
-    font-size: 0.92rem;
+    padding: 0 2px 2px;
+    font-size: 0.98rem;
     font-weight: 700;
     line-height: 1.6;
-    margin-bottom: 2px;
     color: var(--text);
   }
   .compare-table td {
     border-bottom: none;
-    padding: 0 2px;
+    border-radius: 8px;
+    padding: 8px 10px 10px;
+    margin-top: 8px;
     line-height: 1.85;
   }
+  /* 名前チップ：テーマカラーのピル型ラベルを値の上に置く */
   .compare-table td::before {
     content: attr(data-label);
-    display: inline-block;
-    font-size: 0.85rem;
+    display: block;
+    width: fit-content;
+    padding: 1px 12px;
+    border-radius: 999px;
+    color: #ffffff;
+    font-size: 0.8rem;
     font-weight: 700;
-    color: var(--muted);
-    margin-right: 8px;
+    line-height: 1.6;
+    margin-bottom: 4px;
   }
+  .compare-table td.cell-jack::before { background: var(--jack); }
+  .compare-table td.cell-amelia::before { background: var(--amelia); }
 }
 
 /* プロフィール内の小見出し・補助要素 */
