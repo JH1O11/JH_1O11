@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 検索避け：検索エンジンに登録しない -->
+<meta name="robots" content="noindex, nofollow">
+<title>SS・小説 | わたしの小さなサイト</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+<h1 class="site-title">わたしの小さなサイト</h1>
+<p class="site-subtitle">紹介と、イラストと、小説の置き場</p>
+<nav class="site-nav">
+<a href="index.html">紹介</a>
+<a href="profile.html">プロフィール</a>
+<a href="gallery.html">ギャラリー</a>
+<a href="novels.html" class="current">SS・小説</a>
+<a href="links.html">リンク</a>
+</nav>
+</header>
+
+<main>
+<!-- 一覧 -->
+<div id="novel-list">
+<h2 class="section-title">SS・小説一覧</h2>
+<p class="muted">タイトルをタップすると本文が読めます。</p>
+<p class="muted">※いま載っている本文は、差し替え用のサンプル（プレースホルダ）です。実作品の原稿に差し替えて公開します。</p>
+<div id="novel-items"></div>
+</div>
+
+<!-- 本文ビューア -->
+<div id="novel-viewer">
+<button class="back-button" id="back-button" type="button">← 一覧にもどる</button>
+<h2 class="section-title" id="viewer-title"></h2>
+<p class="muted" id="viewer-meta"></p>
+<div id="novel-body"></div>
+</div>
+</main>
+
+<script>
+/* ============================================================
+小説データ
+★本文の差し替えはここ★
+下の NOVELS の各作品の title / meta / body を書き換えると、
+一覧と本文ビューアにそのまま反映されます。
+作品を増やすときは {...} のブロックをコピーして追加。
+いま入っている本文はすべて「サンプル（プレースホルダ）」です。
+============================================================ */
+var NOVELS = [
+{
+title: "（サンプル）寮の日常 その1",
+meta: "シリーズ：寮の日常 ／ サンプル本文です",
+status: "サンプル",
+body:
+"\n\n" +
+"放課後の談話室は、いつもより少しだけ静かだった。\n\n" +
+"窓の外では練習を終えた生徒たちが帰っていくのが見える。アメリアはソファのはしに座って、膝の上のぬいぐるみをなんとなく撫でていた。\n\n" +
+"「……おかえり、遅かったね」\n\n" +
+"（サンプル本文はここまでです）"
+},
+{
+title: "（サンプル）寮の日常 その2",
+meta: "シリーズ：寮の日常 ／ サンプル本文です",
+status: "サンプル",
+body:
+"\n\n" +
+"昼休みの食堂は、今日もにぎやかだった。\n\n" +
+"アメリアがトレーを持って席を探していると、窓際の席から小さく手を挙げるのが見えた。\n\n" +
+"「今日の授業、どうだった？」\n\n" +
+"（サンプル本文はここまでです）"
+},
+{
+title: "（サンプル）短いお話",
+meta: "単発 ／ サンプル本文です",
+status: "サンプル",
+body:
+"\n\n" +
+"これは短いお話のサンプルです。本文はこの部分にそのまま入ります。改行も反映されます。\n\n" +
+"（サンプル本文はここまでです）"
+}
+];
+/* ============================================================
+小説データここまで
+============================================================ */
+
+(function () {
+var listEl = document.getElementById('novel-list');
+var itemsEl = document.getElementById('novel-items');
+var viewerEl = document.getElementById('novel-viewer');
+
+NOVELS.forEach(function (novel, i) {
+var btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'novel-item';
+btn.innerHTML =
+'<span class="novel-title"></span>' +
+'<span class="badge"></span><br>' +
+'<span class="novel-meta"></span>';
+btn.querySelector('.novel-title').textContent = novel.title;
+btn.querySelector('.badge').textContent = novel.status;
+btn.querySelector('.novel-meta').textContent = novel.meta;
+btn.addEventListener('click', function () { openNovel(i);});
+itemsEl.appendChild(btn);
+});
+
+function openNovel(i) {
+var novel = NOVELS[i];
+document.getElementById('viewer-title').textContent = novel.title;
+document.getElementById('viewer-meta').textContent = novel.meta;
+document.getElementById('novel-body').textContent = novel.body;
+listEl.style.display = 'none';
+viewerEl.classList.add('open');
+window.scrollTo(0, 0);
+}
+
+document.getElementById('back-button').addEventListener('click', function () {
+viewerEl.classList.remove('open');
+listEl.style.display = '';
+window.scrollTo(0, 0);
+});
+})();
+</script>
+
+<footer>わたしの小さなサイト</footer>
+
+</body>
+</html>

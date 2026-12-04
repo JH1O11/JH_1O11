@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 検索避け：検索エンジンに登録しない -->
+<meta name="robots" content="noindex, nofollow">
+<title>ギャラリー | わたしの小さなサイト</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <h1 class="site-title">わたしの小さなサイト</h1>
+  <p class="site-subtitle">紹介と、イラストと、小説の置き場</p>
+  <nav class="site-nav">
+    <a href="index.html">紹介</a>
+    <a href="profile.html">プロフィール</a>
+    <a href="gallery.html" class="current">ギャラリー</a>
+    <a href="novels.html">SS・小説</a>
+    <a href="links.html">リンク</a>
+  </nav>
+</header>
+
+<main>
+  <h2 class="section-title">イラストギャラリー</h2>
+  <p class="muted">タップすると大きく表示されます。</p>
+
+  <!-- 画像を増やすときは、images/ にファイルを置いて
+       下のような figure を1つ追加してください -->
+  <div class="gallery-grid" id="gallery-grid">
+    <figure data-caption="アメリア 1">
+      <img src="images/amelia-01.webp" alt="アメリアのイラスト 1">
+      <figcaption>アメリア 1</figcaption>
+    </figure>
+    <figure data-caption="アメリア 2">
+      <img src="images/amelia-02.webp" alt="アメリアのイラスト 2">
+      <figcaption>アメリア 2</figcaption>
+    </figure>
+    <figure data-caption="アメリア 3">
+      <img src="images/amelia-03.webp" alt="アメリアのイラスト 3">
+      <figcaption>アメリア 3</figcaption>
+    </figure>
+    <figure data-caption="アメリア 4">
+      <img src="images/amelia-04.webp" alt="アメリアのイラスト 4">
+      <figcaption>アメリア 4</figcaption>
+    </figure>
+    <figure data-caption="アメリア 5">
+      <img src="images/amelia-05.webp" alt="アメリアのイラスト 5">
+      <figcaption>アメリア 5</figcaption>
+    </figure>
+    <figure data-caption="アメリア 6">
+      <img src="images/amelia-06.webp" alt="アメリアのイラスト 6">
+      <figcaption>アメリア 6</figcaption>
+    </figure>
+  </div>
+</main>
+
+<!-- 拡大表示 -->
+<div id="lightbox">
+  <img id="lightbox-img" src="" alt="">
+  <p id="lightbox-caption"></p>
+  <div class="lightbox-nav">
+    <button id="lightbox-prev" type="button">← 前</button>
+    <button id="lightbox-close" type="button">閉じる</button>
+    <button id="lightbox-next" type="button">次 →</button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var figures = Array.prototype.slice.call(
+      document.querySelectorAll('#gallery-grid figure'));
+    var lightbox = document.getElementById('lightbox');
+    var img = document.getElementById('lightbox-img');
+    var caption = document.getElementById('lightbox-caption');
+    var current = 0;
+
+    function show(i) {
+      current = (i + figures.length) % figures.length;
+      var f = figures[current];
+      img.src = f.querySelector('img').src;
+      caption.textContent = f.getAttribute('data-caption') || '';
+      lightbox.classList.add('open');
+    }
+    function hide() { lightbox.classList.remove('open'); }
+
+    figures.forEach(function (f, i) {
+      f.addEventListener('click', function () { show(i); });
+    });
+    document.getElementById('lightbox-close').addEventListener('click', hide);
+    document.getElementById('lightbox-prev').addEventListener('click', function () { show(current - 1); });
+    document.getElementById('lightbox-next').addEventListener('click', function () { show(current + 1); });
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) hide();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') hide();
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+    });
+  })();
+</script>
+
+<footer>わたしの小さなサイト</footer>
+
+</body>
+</html>

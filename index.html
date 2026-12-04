@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 検索避け：検索エンジンに登録しない -->
+<meta name="robots" content="noindex, nofollow">
+<title>紹介 | わたしの小さなサイト</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     合言葉ゲート（簡易パスワード）
+     ★合言葉の変更はここ★ 下の PASSWORD の値を書き換えてください
+     注意：これは「目隠し」程度の仕組みで、本当のセキュリティでは
+     ありません。ページのソースを見れば合言葉も中身も分かります。
+     秘密の情報を置く用途には使わないでください。
+     ============================================================ -->
+<div id="gate-overlay">
+  <div class="gate-box">
+    <h1>合言葉をどうぞ</h1>
+    <p>このサイトは、合言葉を知っている人向けの<br>小さな置き場です。</p>
+    <input type="password" id="gate-input" placeholder="合言葉" autocomplete="off">
+    <button id="gate-button" type="button">ひらく</button>
+    <p class="gate-error" id="gate-error"></p>
+  </div>
+</div>
+<script>
+  // ★★★ 合言葉はここで変更できます ★★★
+  var PASSWORD = "amelia";
+  // ★★★ ここまで ★★★
+
+  (function () {
+    var overlay = document.getElementById('gate-overlay');
+    // 同じセッション内では再入力を省く
+    if (sessionStorage.getItem('gate-open') === '1') {
+      overlay.style.display = 'none';
+      return;
+    }
+    document.body.style.overflow = 'hidden';
+    function tryOpen() {
+      var value = document.getElementById('gate-input').value;
+      if (value === PASSWORD) {
+        sessionStorage.setItem('gate-open', '1');
+        overlay.style.display = 'none';
+        document.body.style.overflow = '';
+      } else {
+        document.getElementById('gate-error').textContent = '合言葉がちがうみたいです';
+      }
+    }
+    document.getElementById('gate-button').addEventListener('click', tryOpen);
+    document.getElementById('gate-input').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') tryOpen();
+    });
+  })();
+</script>
+
+<header class="site-header">
+  <h1 class="site-title">わたしの小さなサイト</h1>
+  <p class="site-subtitle">紹介と、イラストと、小説の置き場</p>
+  <nav class="site-nav">
+    <a href="index.html" class="current">紹介</a>
+    <a href="profile.html">プロフィール</a>
+    <a href="gallery.html">ギャラリー</a>
+    <a href="novels.html">SS・小説</a>
+    <a href="links.html">リンク</a>
+  </nav>
+</header>
+
+<main>
+  <h2 class="section-title">プロフィール</h2>
+  <!-- ★プロフィールはここを書き換えてください（プレースホルダ）★ -->
+  <div class="card">
+    <p class="profile-name">（名前をここに）</p>
+    <p>（自己紹介をここに書きます。プレースホルダなので、あとで自由に書き換えてください。）</p>
+    <p class="muted">創作と、好きな人のことと、日常の小さなものを置く場所です。</p>
+  </div>
+
+  <h2 class="section-title">好きなもの</h2>
+  <!-- ★好きなものはここを書き換えてください（プレースホルダ）★ -->
+  <div class="card">
+    <ul class="tag-list">
+      <li>（好きなもの1）</li>
+      <li>（好きなもの2）</li>
+      <li>（好きなもの3）</li>
+      <li>イラスト</li>
+      <li>小説を書くこと</li>
+    </ul>
+  </div>
+
+  <h2 class="section-title">このサイトについて</h2>
+  <div class="card">
+    <p>紹介ページ、イラストギャラリー、小説置き場の3つでできています。</p>
+    <p>上のメニューから、それぞれのページに移動できます。</p>
+  </div>
+
+  <h2 class="section-title">リンク</h2>
+  <!-- ★リンクはここを書き換えてください（プレースホルダ）★ -->
+  <div class="card">
+    <ul class="link-list">
+      <li><a href="#">（リンク1：SNSなど）</a></li>
+      <li><a href="#">（リンク2：別サイトなど）</a></li>
+    </ul>
+  </div>
+</main>
+
+<footer>わたしの小さなサイト</footer>
+
+</body>
+</html>

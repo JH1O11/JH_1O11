@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 検索避け：検索エンジンに登録しない -->
+<meta name="robots" content="noindex, nofollow">
+<title>プロフィール | わたしの小さなサイト</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <h1 class="site-title">わたしの小さなサイト</h1>
+  <p class="site-subtitle">紹介と、イラストと、小説の置き場</p>
+  <nav class="site-nav">
+    <a href="index.html">紹介</a>
+    <a href="profile.html" class="current">プロフィール</a>
+    <a href="gallery.html">ギャラリー</a>
+    <a href="novels.html">SS・小説</a>
+    <a href="links.html">リンク</a>
+  </nav>
+</header>
+
+<main>
+  <h2 class="section-title">キャラクタープロフィール</h2>
+
+  <!-- 切り替えタブ -->
+  <div class="profile-tabs" role="tablist">
+    <button type="button" class="profile-tab current" data-target="panel-jack">🐺 Jack</button>
+    <button type="button" class="profile-tab" data-target="panel-amelia">🤍 Amelia</button>
+    <button type="button" class="profile-tab" data-target="panel-both">ふたりについて</button>
+  </div>
+
+  <!-- Jack -->
+  <section id="panel-jack" class="profile-panel">
+    <div class="card">
+      <p class="profile-name">🐺 Jack Howk（ジャック・ホーク）</p>
+      <table class="profile-table">
+        <tr><th>年齢</th><td>16歳</td></tr>
+        <tr><th>身長</th><td>192cm</td></tr>
+        <tr><th>誕生日</th><td>10月11日</td></tr>
+        <tr><th>部活</th><td>陸上部</td></tr>
+        <tr><th>得意科目</th><td>防衛魔法</td></tr>
+        <tr><th>ユニーク魔法</th><td>「月夜を破る遠吠え」</td></tr>
+        <tr><th>出身</th><td>輝石の国</td></tr>
+        <tr><th>クラス</th><td>1年B組・学籍番号11</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- Amelia -->
+  <section id="panel-amelia" class="profile-panel" hidden>
+    <div class="card">
+      <p class="profile-name">🤍 Amelia Harper（アメリア・ハーパー）</p>
+      <table class="profile-table">
+        <tr><th>年齢</th><td>16歳</td></tr>
+        <tr><th>身長</th><td>152cm</td></tr>
+        <tr><th>誕生日</th><td>9月12日</td></tr>
+        <tr><th>部活</th><td>馬術部</td></tr>
+        <tr><th>得意科目</th><td>魔法薬学</td></tr>
+        <tr><th>寮</th><td>ハーツラビュル寮</td></tr>
+        <tr><th>ユニーク魔法</th><td>「髪の毛を下ろして」</td></tr>
+        <tr><th>出身</th><td>輝石の国</td></tr>
+        <tr><th>クラス</th><td>1年B組・学籍番号10</td></tr>
+        <tr><th>髪</th><td>下ろして肩甲骨くらいの長さ、シースルーバング</td></tr>
+        <tr><th>瞳の色</th><td>茶色</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ふたりについて -->
+  <section id="panel-both" class="profile-panel" hidden>
+    <div class="card">
+      <p>ジャックとアメリアは、全寮制の魔法学校に通う生徒で、同じ1年B組のクラスメイトです。</p>
+      <p>寮で暮らしながら、授業に部活に、にぎやかな毎日を送っています。</p>
+    </div>
+  </section>
+</main>
+
+<script>
+  (function () {
+    var tabs = document.querySelectorAll('.profile-tab');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        tabs.forEach(function (t) { t.classList.remove('current'); });
+        tab.classList.add('current');
+        document.querySelectorAll('.profile-panel').forEach(function (p) {
+          p.hidden = true;
+        });
+        document.getElementById(tab.getAttribute('data-target')).hidden = false;
+      });
+    });
+  })();
+</script>
+
+<footer>わたしの小さなサイト</footer>
+
+</body>
+</html>
