@@ -1,10 +1,10 @@
 /* ============================================================
    共通デザイン
-   白ベース＋黒アクセント、フォントは Zen Kaku Gothic New
+   白ベース＋黒アクセント、フォントはキウイ丸（Kiwi Maru）
    （サイトタイトルだけ Monomaniac One）、スマホ対応
    初見でも迷わないよう、余白と見出しの階層をゆったり取った設計
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Monomaniac+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Monomaniac+One&family=Kiwi+Maru:wght@300;400;500&display=swap');
 
 :root {
   --bg: #ffffff;
@@ -34,8 +34,8 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Hiragino Sans",
-    "Noto Sans JP", sans-serif;
+  font-family: "Kiwi Maru", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN",
+    "Hiragino Sans", "Noto Sans JP", sans-serif;
   font-size: 15px;
   line-height: 1.9;
   -webkit-text-size-adjust: 100%;
@@ -62,7 +62,7 @@ img {
   text-align: center;
 }
 .site-title {
-  font-family: "Monomaniac One", "Zen Kaku Gothic New", sans-serif;
+  font-family: "Monomaniac One", "Kiwi Maru", sans-serif;
   font-size: 1.45rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -245,6 +245,7 @@ footer {
   border-right: 2px solid var(--muted);
   border-bottom: 2px solid var(--muted);
   transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.3s ease;
 }
 .accordion[open] > summary::after {
   transform: translateY(-30%) rotate(-135deg);
@@ -278,7 +279,7 @@ footer {
   background: var(--bg);
 }
 .gate-box h1 {
-  font-family: "Monomaniac One", "Zen Kaku Gothic New", sans-serif;
+  font-family: "Monomaniac One", "Kiwi Maru", sans-serif;
   font-size: 1.2rem;
   margin: 0 0 8px;
 }
@@ -306,7 +307,9 @@ footer {
 .gate-error { color: #b00020; font-size: 0.95rem; min-height: 1.2em; }
 
 /* ---------- ギャラリー ---------- */
-/* 分類タブ：セグメント型のボタン */
+/* 分類タブ：セグメント型のボタン。
+   スクロールしても画面上部に張り付く（sticky）ようにし、
+   背景色は不透明なので下の内容は透けない */
 .gallery-tabs {
   display: flex;
   gap: 4px;
@@ -314,6 +317,11 @@ footer {
   border-radius: 10px;
   padding: 4px;
   margin-bottom: 18px;
+  position: sticky;
+  top: 8px;
+  z-index: 500;
+  /* 周囲にページ背景色の余白を塗り、下の内容がタブのすぐ脇を流れないようにする */
+  box-shadow: 0 0 0 6px var(--bg), 0 10px 14px -6px rgba(0, 0, 0, 0.18);
 }
 .gallery-tab {
   flex: 1;
@@ -787,20 +795,21 @@ h4.sub-sub-title {
 /* ---------- トップへもどるボタン（全ページ共通・右下固定） ---------- */
 #to-top {
   position: fixed;
-  right: 16px;
+  right: 12px;
   /* 下部固定タブバーと重ならないよう、バーの少し上に置く */
   bottom: calc(70px + env(safe-area-inset-bottom));
   z-index: 900;
   font-family: inherit;
-  font-size: 1rem;
-  min-height: 44px;
-  padding: 10px 18px;
+  /* 小さめ・控えめなサイズ（タップしやすい最低限の高さ40pxは確保） */
+  font-size: 0.82rem;
+  min-height: 40px;
+  padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--accent-text);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--muted);
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.10);
 }
 #to-top::before { content: "↑ "; }
 

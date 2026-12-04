@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>プロフィール | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -165,48 +165,86 @@
 
 <script>
   (function () {
-    // アコーディオン内の「閉じる」ボタン：高さがなめらかに縮んで閉じる
-    function closeSmooth(det) {
-      if (!det.open) return;
+    // アコーディオンの開閉アニメーション
+    // 見出し（summary）のクリックでも「✕ 閉じる」ボタンでも、
+    // 高さがなめらかに（約0.42秒・イージング付き）変化して開閉する。
+    // アニメーション中の連打は、現在表示中の高さから反転するので壊れない。
+    var DURATION = 420;
+    var EASING = 'cubic-bezier(0.33, 0, 0.2, 1)';
+    var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var canAnimate = !!(window.Element && Element.prototype.animate);
+
+    function animateAccordion(det, opening) {
       var body = det.querySelector('.accordion-body');
-      if (!body) { det.open = false; return; }
-      var startHeight = body.offsetHeight;
+      if (!body) { det.open = opening; return; }
+      // アニメーション不可・モーション軽減設定時は即時切り替え
+      if (!canAnimate || reduceMotion) { det._accTarget = opening; det.open = opening; return; }
+      // すでに目的の状態で止まっている場合は何もしない
+      if (!det._accAnim && det.open === opening) { det._accTarget = opening; return; }
+
+      // 実行中のアニメーションがあれば、現在表示中の高さを起点にする
+      var startHeight = body.getBoundingClientRect().height;
+      if (det._accAnim) { det._accAnim.cancel(); det._accAnim = null; }
+
+      var token = (det._accToken || 0) + 1;
+      det._accToken = token;
+      det._accTarget = opening;
+
+      if (opening) det.open = true;
+
+      var naturalHeight = body.offsetHeight; // padding込みの自然な高さ
+      var cs = window.getComputedStyle(body);
+      var padTop = parseFloat(cs.paddingTop) || 0;
+      var padBottom = parseFloat(cs.paddingBottom) || 0;
+      var ratio = naturalHeight > 0 ? Math.min(1, startHeight / naturalHeight) : 0;
+
+      var fromFrame = {
+        height: startHeight + 'px',
+        opacity: String(ratio),
+        paddingTop: (padTop * ratio) + 'px',
+        paddingBottom: (padBottom * ratio) + 'px'
+      };
+      var toFrame = opening
+        ? { height: naturalHeight + 'px', opacity: '1', paddingTop: padTop + 'px', paddingBottom: padBottom + 'px' }
+        : { height: '0px', opacity: '0', paddingTop: '0px', paddingBottom: '0px' };
+
       body.style.overflow = 'hidden';
-      body.style.height = startHeight + 'px';
-      body.style.opacity = '1';
-      body.style.transition = 'height 0.38s ease, opacity 0.38s ease, padding-top 0.38s ease, padding-bottom 0.38s ease';
-      // 次フレームで高さ0へ（transitionを効かせるため2段階に分ける）
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          body.style.height = '0px';
-          body.style.opacity = '0';
-          body.style.paddingTop = '0px';
-          body.style.paddingBottom = '0px';
-        });
+      var anim = body.animate([fromFrame, toFrame], {
+        duration: DURATION,
+        easing: EASING,
+        fill: 'forwards'
       });
+      det._accAnim = anim;
+
       var done = false;
       function finish() {
-        if (done) return;
+        if (done || det._accToken !== token) return;
         done = true;
-        det.open = false;
-        body.style.height = '';
-        body.style.opacity = '';
+        if (!opening) det.open = false;
+        anim.cancel();
         body.style.overflow = '';
-        body.style.transition = '';
-        body.style.paddingTop = '';
-        body.style.paddingBottom = '';
-        body.removeEventListener('transitionend', onEnd);
+        if (det._accAnim === anim) det._accAnim = null;
       }
-      function onEnd(e) {
-        if (e.propertyName === 'height') finish();
-      }
-      body.addEventListener('transitionend', onEnd);
-      setTimeout(finish, 500); // transitionendが来ない場合の保険
+      anim.onfinish = finish;
+      setTimeout(finish, DURATION + 200); // onfinishが来ない場合の保険
     }
+
+    // 見出しクリック：デフォルトの即時開閉を止めてアニメーションで開閉
+    document.querySelectorAll('.accordion > summary').forEach(function (sum) {
+      sum.addEventListener('click', function (e) {
+        e.preventDefault();
+        var det = sum.parentElement;
+        if (!det) return;
+        var headingOpen = (typeof det._accTarget === 'boolean') ? det._accTarget : det.open;
+        animateAccordion(det, !headingOpen);
+      });
+    });
+
+    // 「✕ 閉じる」ボタン：アニメーションで閉じる
     document.querySelectorAll('.accordion-close').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var det = btn.closest('details');
-        if (det) closeSmooth(det);
+        if (det) animateAccordion(det, false);
       });
     });
   })();

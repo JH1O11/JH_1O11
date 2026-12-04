@@ -9,7 +9,7 @@
 <title>ギャラリー | JMデータベース</title>
 <!-- ?v= はキャッシュ対策：古い style.css がブラウザに残っていて
      レイアウトが崩れるのを防ぐため、CSSを更新したら数字を上げる -->
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <style>
 /* ============================================================
    ギャラリー必須スタイル（このページ内に直接記載）
@@ -25,6 +25,11 @@
   border-radius: 10px;
   padding: 4px;
   margin-bottom: 18px;
+  /* スクロールしても画面上部に張り付く（背景は不透明で透けない） */
+  position: sticky;
+  top: 8px;
+  z-index: 500;
+  box-shadow: 0 0 0 6px #ffffff, 0 10px 14px -6px rgba(0, 0, 0, 0.18);
 }
 .gallery-tab {
   flex: 1;
