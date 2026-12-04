@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>プロフィール | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -176,6 +176,64 @@
     var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var canAnimate = !!(window.Element && Element.prototype.animate);
 
+    // EASING（cubic-bezier(0.33, 0, 0.2, 1)）をJS側でも使えるようにしたもの。
+    // 閉じるアニメーションとスクロールを同じイージング・同じ長さで動かすために使う。
+    var easeFn = (function () {
+      var x1 = 0.33, y1 = 0, x2 = 0.2, y2 = 1;
+      var cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+      var cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+      function sampleX(t) { return ((ax * t + bx) * t + cx) * t; }
+      function sampleY(t) { return ((ay * t + by) * t + cy) * t; }
+      function sampleDerivX(t) { return (3 * ax * t + 2 * bx) * t + cx; }
+      return function (x) {
+        var t = x, i, err, d;
+        for (i = 0; i < 5; i++) {
+          err = sampleX(t) - x;
+          if (Math.abs(err) < 1e-4) return sampleY(t);
+          d = sampleDerivX(t);
+          if (Math.abs(d) < 1e-4) break;
+          t -= err / d;
+        }
+        var lo = 0, hi = 1;
+        t = x;
+        while (hi - lo > 1e-4) {
+          if (sampleX(t) < x) { lo = t; } else { hi = t; }
+          t = (lo + hi) / 2;
+        }
+        return sampleY(t);
+      };
+    })();
+
+    // 「✕ 閉じる」で閉じた時、そのセクションの見出し位置まで画面を戻すスクロール。
+    // 実行中のものがあれば止める（ユーザーがホイール／タッチで動かした場合も止める）。
+    var scrollAnimId = null;
+    function cancelScrollBack() {
+      if (scrollAnimId !== null) { cancelAnimationFrame(scrollAnimId); scrollAnimId = null; }
+      window.removeEventListener('wheel', cancelScrollBack);
+      window.removeEventListener('touchmove', cancelScrollBack);
+    }
+    function scrollBackToSummary(det) {
+      cancelScrollBack();
+      var OFFSET = 8; // 見出しが画面最上部にぴったり張り付かないよう少し空ける
+      var targetY = Math.max(0, det.getBoundingClientRect().top + window.pageYOffset - OFFSET);
+      // 見出しがすでに画面内に見えている場合は無理に動かさない
+      if (window.pageYOffset <= targetY + 1) return;
+      // アニメーション不可・モーション軽減設定時は即座に移動
+      if (!canAnimate || reduceMotion) { window.scrollTo(0, targetY); return; }
+      var startY = window.pageYOffset;
+      var startTime = null;
+      window.addEventListener('wheel', cancelScrollBack, { passive: true });
+      window.addEventListener('touchmove', cancelScrollBack, { passive: true });
+      function step(now) {
+        if (startTime === null) startTime = now;
+        var t = Math.min(1, (now - startTime) / DURATION);
+        window.scrollTo(0, Math.round(startY + (targetY - startY) * easeFn(t)));
+        if (t < 1) { scrollAnimId = requestAnimationFrame(step); }
+        else { cancelScrollBack(); }
+      }
+      scrollAnimId = requestAnimationFrame(step);
+    }
+
     function animateAccordion(det, opening) {
       var body = det.querySelector('.accordion-body');
       if (!body) { det.open = opening; return; }
@@ -235,6 +293,7 @@
     document.querySelectorAll('.accordion > summary').forEach(function (sum) {
       sum.addEventListener('click', function (e) {
         e.preventDefault();
+        cancelScrollBack(); // 見出し操作時はスクロール追従しない（現状維持）
         var det = sum.parentElement;
         if (!det) return;
         var headingOpen = (typeof det._accTarget === 'boolean') ? det._accTarget : det.open;
@@ -242,11 +301,14 @@
       });
     });
 
-    // 「✕ 閉じる」ボタン：アニメーションで閉じる
+    // 「✕ 閉じる」ボタン：アニメーションで閉じながら、
+    // そのセクションの見出し位置まで画面をスムーズにスクロールして戻す
+    // （閉じても見出しは文書上の位置が変わらないので、同じ長さ・同じイージングで
+    //   同時に動かしてもガタつかない）
     document.querySelectorAll('.accordion-close').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var det = btn.closest('details');
-        if (det) animateAccordion(det, false);
+        if (det) { animateAccordion(det, false); scrollBackToSummary(det); }
       });
     });
   })();

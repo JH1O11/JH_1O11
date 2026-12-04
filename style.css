@@ -1,15 +1,13 @@
 /* ============================================================
    共通デザイン
-   白ベース＋黒アクセント、フォントは LINE Seed JP
+   白ベース＋黒アクセント、フォントは Zen Maru Gothic（Zen丸ゴシック）
    （サイトタイトルだけ Monomaniac One、SS本文だけ しっぽり明朝）、スマホ対応
    初見でも迷わないよう、余白と見出しの階層をゆったり取った設計
    ============================================================ */
-/* LINE Seed JP は Google Fonts には無いため、公式フォント（LY Corporation／
-   SIL Open Font License）を Fontsource 経由で jsDelivr CDN から読み込む。
-   ウェイトは 400（本文）と 700（見出し・太字）を使用 */
+/* フォントは Google Fonts から読み込む。
+   Zen Maru Gothic はウェイト 400（本文）・500・700（見出し・太字）・900 を使用 */
 @import url('https://fonts.googleapis.com/css2?family=Monomaniac+One&display=swap');
-@import url('https://cdn.jsdelivr.net/npm/@fontsource/line-seed-jp@5.2.1/400.css');
-@import url('https://cdn.jsdelivr.net/npm/@fontsource/line-seed-jp@5.2.1/700.css');
+@import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap');
 
 :root {
   --bg: #ffffff;
@@ -39,7 +37,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: "LINE Seed JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans",
+  font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans",
     "Noto Sans JP", sans-serif;
   font-size: 15px;
   line-height: 1.9;
@@ -67,7 +65,7 @@ img {
   text-align: center;
 }
 .site-title {
-  font-family: "Monomaniac One", "LINE Seed JP", sans-serif;
+  font-family: "Monomaniac One", "Zen Maru Gothic", sans-serif;
   font-size: 1.45rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -284,7 +282,7 @@ footer {
   background: var(--bg);
 }
 .gate-box h1 {
-  font-family: "Monomaniac One", "LINE Seed JP", sans-serif;
+  font-family: "Monomaniac One", "Zen Maru Gothic", sans-serif;
   font-size: 1.2rem;
   margin: 0 0 8px;
 }
