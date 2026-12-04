@@ -66,13 +66,10 @@ a { color: var(--accent); }
 footer,
 .badge,
 .tag-list li,
-.name-chip,
 .gate-error,
 .gallery-grid figcaption,
 #lightbox-caption,
 .novel-item .novel-meta,
-.intro-sub,
-.intro-facts li,
 .group-label,
 .pair-table td.pair-head,
 .ss-card-meta,
@@ -610,79 +607,6 @@ footer {
 }
 
 /* ---------- プロフィール：2人比較表 ---------- */
-/* ページ先頭のふたりの紹介カード（色分け＋色の凡例を兼ねる） */
-.intro-cards {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.intro-card {
-  flex: 1 1 0;
-  min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 12px 14px 10px;
-}
-.intro-card.intro-jack {
-  border-top: 5px solid var(--jack);
-  background: var(--jack-bg);
-}
-.intro-card.intro-amelia {
-  border-top: 5px solid var(--amelia);
-  background: var(--amelia-bg);
-}
-/* 紹介カードのロゴ：保存対策として <img> ではなく div の background-image で表示
-   （画像要素が無いため、長押し／右クリックの保存メニューが基本的に出ない）
-   ロゴ画像は外周の白を透過化してあるので、下地は付けず、
-   カードの色付き背景にそのまま紋章がなじむ。控えめな大きさで中央配置 */
-.intro-logo {
-  height: 84px;
-  margin-bottom: 8px;
-  background-size: contain;
-  background-position: center;
-  background-repeat: no-repeat;
-  -webkit-touch-callout: none;
-  -webkit-user-drag: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.logo-jack { background-image: url("images/logo-jack.webp?v=2"); }
-.logo-amelia { background-image: url("images/logo-amelia.webp?v=2"); }
-.name-chip {
-  display: inline-block;
-  padding: 1px 12px;
-  border-radius: 999px;
-  color: #ffffff;
-  font-size: 0.85rem;
-  font-weight: 700;
-  line-height: 1.6;
-}
-.chip-jack { background: var(--jack); }
-.chip-amelia { background: var(--amelia); }
-.intro-name {
-  font-size: 1.2rem;
-  font-weight: 700;
-  margin: 8px 0 0;
-  line-height: 1.45;
-}
-.intro-sub {
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--muted);
-  margin: 0;
-  line-height: 1.5;
-}
-.intro-facts {
-  list-style: none;
-  margin: 8px 0 2px;
-  padding: 8px 0 0;
-  border-top: 1px dashed var(--border);
-}
-.intro-facts li {
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-
 /* 項目｜ジャック｜アメリア の3列表 */
 .compare-table {
   width: 100%;
