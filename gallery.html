@@ -41,7 +41,12 @@
 
 <!-- 拡大表示 -->
 <div id="lightbox">
-  <img id="lightbox-img" src="" alt="">
+  <!-- 保存対策：画像の上に透明な層（.lightbox-shield）を重ね、
+       画像自体を直接長押しできないようにしている -->
+  <div class="lightbox-img-wrap">
+    <img id="lightbox-img" src="" alt="" draggable="false">
+    <div class="lightbox-shield" aria-hidden="true"></div>
+  </div>
   <p id="lightbox-caption"></p>
   <div class="lightbox-nav">
     <button id="lightbox-prev" type="button">← 前</button>
@@ -89,6 +94,7 @@
         var im = document.createElement('img');
         im.src = it.src;
         im.alt = it.caption;
+        im.draggable = false; // 保存対策：画像のドラッグ禁止
         var cap = document.createElement('figcaption');
         cap.textContent = it.caption;
         fig.appendChild(im);
@@ -115,6 +121,12 @@
         hide();
         render(tab.getAttribute('data-category'));
       });
+    });
+
+    // 保存対策：画像の上での右クリック／長押しコンテキストメニューを抑止
+    // （グリッド画像・拡大画像の両方に効く）
+    document.addEventListener('contextmenu', function (e) {
+      if (e.target && e.target.tagName === 'IMG') e.preventDefault();
     });
 
     document.getElementById('lightbox-close').addEventListener('click', hide);
