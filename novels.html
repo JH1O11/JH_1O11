@@ -79,6 +79,61 @@ html, body, body * {
   color: var(--muted);
 }
 
+/* ---------- 一覧のページ分け ---------- */
+/* 一覧は1ページ5作品ずつ表示し、下のボタンで切り替える */
+.list-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 4px;
+}
+.list-page-btn {
+  font-family: var(--font-note);
+  font-size: 0.9rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.list-page-btn.current {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+  cursor: default;
+}
+.list-page-prev,
+.list-page-next {
+  font-family: var(--font-note);
+  font-size: 0.9rem;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+}
+.list-page-prev:disabled,
+.list-page-next:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* 現在地表示（例：1 / 3 ページ）。ボタンの上に1行で出す */
+.list-page-status {
+  flex: 0 0 100%;
+  text-align: center;
+  font-family: var(--font-note);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
 /* ---------- 閲覧ビューア ---------- */
 /* ビューアは画面全体に固定表示するオーバーレイにする。
    ヘッダー（戻るボタン＋タイトル）とページャーを除いた残りの高さに
@@ -216,6 +271,7 @@ body.viewer-open { overflow: hidden; }
   <div id="novel-list">
     <h2 class="page-title">SS一覧</h2>
     <div id="novel-items"></div>
+    <div class="list-pagination" id="list-pagination"></div>
   </div>
 
   <!-- 閲覧ビューア -->
@@ -420,7 +476,16 @@ SSデータここまで
     if (!ad && bd) return 1;
     return a.index - b.index;
   });
-  sortedNovels.forEach(function (entry) {
+  /* ---------- 一覧のページ分け（1ページ5作品ずつ） ---------- */
+  var LIST_PAGE_SIZE = 5;
+  var listPaginationEl = document.getElementById('list-pagination');
+  var currentListPage = 0;
+
+  function totalListPages() {
+    return Math.max(1, Math.ceil(sortedNovels.length / LIST_PAGE_SIZE));
+  }
+
+  function createCard(entry) {
     var novel = entry.novel;
     var i = entry.index;
     var btn = document.createElement('button');
@@ -461,8 +526,71 @@ SSデータここまで
     btn.appendChild(cover);
     btn.appendChild(info);
     btn.addEventListener('click', function () { openNovel(i); });
-    itemsEl.appendChild(btn);
-  });
+    return btn;
+  }
+
+  /* ページ分けボタン（現在地表示＋「前のページ」＋番号＋「次のページ」）を作り直す */
+  function renderPagination() {
+    listPaginationEl.innerHTML = '';
+    var total = totalListPages();
+    if (total <= 1) return;
+    var status = document.createElement('span');
+    status.className = 'list-page-status';
+    status.textContent = (currentListPage + 1) + ' / ' + total + ' ページ';
+    listPaginationEl.appendChild(status);
+    var prev = document.createElement('button');
+    prev.type = 'button';
+    prev.className = 'list-page-prev';
+    prev.textContent = '前のページ';
+    prev.disabled = (currentListPage <= 0);
+    prev.addEventListener('click', function () {
+      if (currentListPage > 0) showListPage(currentListPage - 1, true);
+    });
+    listPaginationEl.appendChild(prev);
+    for (var p = 0; p < total; p++) {
+      (function (page) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'list-page-btn' + (page === currentListPage ? ' current' : '');
+        b.textContent = String(page + 1);
+        if (page === currentListPage) {
+          b.setAttribute('aria-current', 'page');
+        }
+        b.addEventListener('click', function () { showListPage(page, true); });
+        listPaginationEl.appendChild(b);
+      })(p);
+    }
+    var next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'list-page-next';
+    next.textContent = '次のページ';
+    next.disabled = (currentListPage >= total - 1);
+    next.addEventListener('click', function () {
+      if (currentListPage < totalListPages() - 1) showListPage(currentListPage + 1, true);
+    });
+    listPaginationEl.appendChild(next);
+  }
+
+  /* 一覧の page ページ目（0始まり）を表示する。
+     scroll=true のときは一覧の先頭が見える位置まで戻す */
+  function showListPage(page, scroll) {
+    var total = totalListPages();
+    if (page < 0) page = 0;
+    if (page > total - 1) page = total - 1;
+    currentListPage = page;
+    itemsEl.innerHTML = '';
+    var start = page * LIST_PAGE_SIZE;
+    sortedNovels.slice(start, start + LIST_PAGE_SIZE).forEach(function (entry) {
+      itemsEl.appendChild(createCard(entry));
+    });
+    renderPagination();
+    if (scroll) {
+      var y = listEl.getBoundingClientRect().top + window.pageYOffset;
+      window.scrollTo(0, y);
+    }
+  }
+
+  showListPage(0, false);
 
   /* ---------- ページ送り ---------- */
   var currentNovel = null;
