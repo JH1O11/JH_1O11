@@ -87,7 +87,12 @@ html, body, body * {
   justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 16px 0 4px;
+  /* 下の余白は大きめに取る：右下に固定表示される「トップへもどる」ボタン
+     （タブバーの上 bottom:70px＋高さ40px＝画面下から約110pxまで占有）と
+     ページネーションが重なると、スクロールしてもボタンが隠れて押しにくい。
+     下に110px空けることで、一番下までスクロールしたときに
+     ページネーション全体が固定ボタンの上に来て、確実にタップできる */
+  margin: 16px 0 110px;
 }
 .list-page-btn {
   font-family: var(--font-note);
