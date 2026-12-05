@@ -119,15 +119,35 @@
   padding: 16px;
 }
 #lightbox.open { display: flex; }
+/* 画像・キャプション・ボタンをひとまとまりにし、画面中央寄りに配置する。
+   ボタンを画面下端へ固定しないことで、Safari の下部バーと重ならない構造にする */
+.lightbox-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-height: 100%;
+  min-height: 0;
+}
 .lightbox-img-wrap {
   position: relative;
   line-height: 0;
   max-width: 100%;
+  min-height: 0;
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 #lightbox-img {
   width: min(92vw, 900px);
-  height: 74vh;
-  height: 74dvh;
+  /* キャプション（約34px）とボタン（44px＋余白）を差し引き、
+     ひとまとまりが必ず画面内に収まる高さにする */
+  height: min(74vh, calc(100vh - 168px));
+  height: min(74dvh, calc(100dvh - 168px));
+  max-height: calc(100vh - 168px);
+  max-height: calc(100dvh - 168px);
   background-size: contain;
   background-position: center;
   background-repeat: no-repeat;
@@ -146,8 +166,9 @@
   user-select: none;
   -webkit-user-select: none;
 }
-#lightbox-caption { color: #fff; margin-top: 12px; font-size: 1rem; }
+#lightbox-caption { color: #fff; margin-top: 12px; font-size: 1rem; flex: none; }
 .lightbox-nav {
+  flex: none;
   display: flex;
   gap: 12px;
   margin-top: 10px;
@@ -196,15 +217,17 @@
        画像要素そのものが無いため、長押し／右クリックの「画像を保存」
        メニューが基本的に出ない。さらに透明な層（.lightbox-shield）を
        重ねて、表示エリアを直接長押しできないようにしている -->
-  <div class="lightbox-img-wrap">
-    <div id="lightbox-img" role="img" aria-label=""></div>
-    <div class="lightbox-shield" aria-hidden="true"></div>
-  </div>
-  <p id="lightbox-caption"></p>
-  <div class="lightbox-nav">
-    <button id="lightbox-prev" type="button">← 前</button>
-    <button id="lightbox-close" type="button">閉じる</button>
-    <button id="lightbox-next" type="button">次 →</button>
+  <div class="lightbox-content">
+    <div class="lightbox-img-wrap">
+      <div id="lightbox-img" role="img" aria-label=""></div>
+      <div class="lightbox-shield" aria-hidden="true"></div>
+    </div>
+    <p id="lightbox-caption"></p>
+    <div class="lightbox-nav">
+      <button id="lightbox-prev" type="button">← 前</button>
+      <button id="lightbox-close" type="button">閉じる</button>
+      <button id="lightbox-next" type="button">次 →</button>
+    </div>
   </div>
 </div>
 
@@ -267,6 +290,8 @@
     var currentList = [];
     var current = 0;
     var currentImg = 0;
+    var currentSrc = '';
+    var stageFitToken = 0;
 
     // アイテムの画像一覧（セットは images、通常は src 1枚）
     function itemImages(it) {
@@ -310,17 +335,43 @@
       });
     }
 
+    // 画像の実寸比に合わせて表示ボックス自体をぴったり合わせる。
+    // こうすると余分な透明領域が残らず、キャプションとボタンが
+    // 画像のすぐ下に来て、まとまり全体が画面中央寄りに収まる
+    function fitStage(src) {
+      var token = ++stageFitToken;
+      var probe = new Image();
+      probe.onload = function () {
+        if (token !== stageFitToken) return;
+        var nw = probe.naturalWidth || probe.width;
+        var nh = probe.naturalHeight || probe.height;
+        if (!nw || !nh) return;
+        var availW = Math.min(900, Math.floor(window.innerWidth * 0.92));
+        // ライトボックスの上下余白＋キャプション＋ボタン分を差し引く
+        var availH = Math.max(120, lightbox.clientHeight - 176);
+        var scale = Math.min(availW / nw, availH / nh);
+        stage.style.width = Math.max(1, Math.floor(nw * scale)) + 'px';
+        stage.style.height = Math.max(1, Math.floor(nh * scale)) + 'px';
+        stage.style.aspectRatio = nw + ' / ' + nh;
+      };
+      probe.src = src;
+    }
+
     function show(i, imgIdx) {
       if (currentList.length === 0) return;
       current = (i + currentList.length) % currentList.length;
       var imgs = itemImages(currentList[current]);
       if (imgs.length === 0) return;
       currentImg = (((imgIdx || 0) % imgs.length) + imgs.length) % imgs.length;
+      currentSrc = imgs[currentImg];
       // 保存対策：<img> は使わず、div の background-image で表示する
-      stage.style.backgroundImage = 'url("' + imgs[currentImg] + '")';
+      stage.style.backgroundImage = 'url("' + currentSrc + '")';
       // 保険：表示ボックスの大きさと表示方法を直接も指定する
+      // （実寸が分かるまでの仮の大きさ。キャプションとボタン分は差し引く）
       stage.style.width = 'min(92vw, 900px)';
-      stage.style.height = '74vh';
+      stage.style.height = 'min(74vh, calc(100vh - 168px))';
+      stage.style.height = 'min(74dvh, calc(100dvh - 168px))';
+      stage.style.aspectRatio = 'auto';
       stage.style.backgroundSize = 'contain';
       stage.style.backgroundPosition = 'center';
       stage.style.backgroundRepeat = 'no-repeat';
@@ -331,6 +382,7 @@
         ? capText + '（' + (currentImg + 1) + ' / ' + imgs.length + '）'
         : capText;
       lightbox.classList.add('open');
+      fitStage(currentSrc);
     }
     // 前／次：セット内ではセットの画像を切り替え、端では前後のアイテムへ移る
     function step(d) {
@@ -376,6 +428,11 @@
       if (e.key === 'Escape') hide();
       if (e.key === 'ArrowLeft') step(-1);
       if (e.key === 'ArrowRight') step(1);
+    });
+    // Safari の下部バーの出入り等で表示領域が変わったら、
+    // 現在の画像の大きさを新しい表示領域に合わせ直す
+    window.addEventListener('resize', function () {
+      if (lightbox.classList.contains('open') && currentSrc) fitStage(currentSrc);
     });
 
     render('illust');
