@@ -20,10 +20,10 @@
    ============================================================ */
 .gallery-tabs {
   display: flex;
-  gap: 4px;
+  gap: 3px;
   background: #f2f2f2;
   border-radius: 10px;
-  padding: 4px;
+  padding: 3px;
   margin-bottom: 18px;
   /* スクロールしても画面上部に張り付く（背景は不透明で透けない） */
   position: sticky;
@@ -32,17 +32,27 @@
   box-shadow: 0 0 0 6px #ffffff, 0 10px 14px -6px rgba(0, 0, 0, 0.18);
 }
 .gallery-tab {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   font-family: inherit;
-  font-size: 1rem;
+  /* カテゴリが5つになり「ポートフォリオ」が2行に折り返すため、
+     フォントを小さくし改行禁止にして1行に収める（ゆらちゃん選択の方法）。
+     幅は文字数に応じて配分し、長いラベルが潰れないようにする */
+  font-size: 0.82rem;
+  white-space: nowrap;
   min-height: 44px;
-  padding: 10px 4px;
+  padding: 10px 2px;
   border: none;
   border-radius: 8px;
   background: transparent;
   color: #6b6b6b;
   cursor: pointer;
 }
+.gallery-tab[data-category="illust"] { flex-grow: 4; }
+.gallery-tab[data-category="template"] { flex-grow: 5; }
+.gallery-tab[data-category="other"] { flex-grow: 3; }
+.gallery-tab[data-category="gift"] { flex-grow: 1.5; }
+.gallery-tab[data-category="portfolio"] { flex-grow: 6; }
 .gallery-tab.current {
   background: #111111;
   color: #ffffff;
@@ -216,11 +226,19 @@
     { src: "images/tpl-dialogue-sheet.webp", caption: "DIALOGUE SHEET", category: "template" },
     { src: "images/tpl-campanula.webp", caption: "称号", category: "other" },
     { src: "images/oth-character-logo.webp", caption: "キャラクターロゴ", category: "other" },
+    { src: "images/oth-item.webp", caption: "固有アイテム", category: "other" },
     { src: "images/gift-01.webp", caption: "🎀", category: "gift" },
     { src: "images/pf-01.webp", caption: "小説表紙", category: "portfolio" },
     { src: "images/pf-02.webp", caption: "召喚告知バナー", category: "portfolio" },
     { src: "images/pf-03.webp", caption: "広告", category: "portfolio" },
-    { src: "images/pf-04.webp", caption: "召喚告知バナー", category: "portfolio" }
+    { src: "images/pf-04.webp", caption: "召喚告知バナー", category: "portfolio" },
+    { src: "images/pf-05.webp", caption: "イメージソング", category: "portfolio" },
+    { src: "images/pf-06.webp", caption: "カードボイス", category: "portfolio" },
+    { src: "images/pf-07.webp", caption: "ルーティンログ", category: "portfolio" },
+    { src: "images/pf-08.webp", caption: "口調紹介", category: "portfolio" },
+    { src: "images/pf-09.webp", caption: "セリフ紹介", category: "portfolio" },
+    { src: "images/pf-10.webp", caption: "カプ紹介", category: "portfolio" },
+    { src: "images/pf-11.webp", caption: "カプ紹介(twst ver.)", category: "portfolio" }
     // 例：{ src: "images/example.webp", caption: "説明", category: "template" },
   ];
   /* ============================================================
