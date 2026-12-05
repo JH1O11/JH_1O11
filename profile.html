@@ -81,6 +81,35 @@ body.profile-open { overflow: hidden; }
   -webkit-overflow-scrolling: touch;
   padding: 2px 2px 12px;
 }
+
+/* ---------- ふたりを例えるなら：リスト形式 ---------- */
+/* 表ではなく、項目ラベル（小さい文字）＋値を1行ずつゆったり並べる。
+   このセクション専用の見せ方で、他のセクションの表には影響しない */
+.metaphor-list {
+  margin: 0;
+  padding: 0;
+}
+.metaphor-item {
+  padding: 14px 2px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.metaphor-item:first-child { padding-top: 6px; }
+.metaphor-item:last-child { border-bottom: none; }
+.metaphor-label {
+  font-family: var(--font-note);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-bottom: 3px;
+}
+.metaphor-value {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
 </style>
 </head>
 <body>
@@ -205,15 +234,15 @@ body.profile-open { overflow: hidden; }
       <h2 class="profile-viewer-title">ふたりを例えるなら</h2>
     </div>
     <div class="profile-viewer-body">
-    <table class="profile-table">
-      <tr><th>色</th><td>ドーンピンク</td></tr>
-      <tr><th>花</th><td>スノードロップ</td></tr>
-      <tr><th>天気</th><td>月時雨</td></tr>
-      <tr><th>季節</th><td>夏の終わり</td></tr>
-      <tr><th>香り</th><td>紙とインク</td></tr>
-      <tr><th>宝石</th><td>ラブラドライト</td></tr>
-      <tr><th>温度</th><td>入りたてのベッド</td></tr>
-    </table>
+    <dl class="metaphor-list">
+      <div class="metaphor-item"><dt class="metaphor-label">色</dt><dd class="metaphor-value">ドーンピンク</dd></div>
+      <div class="metaphor-item"><dt class="metaphor-label">花</dt><dd class="metaphor-value">スノードロップ</dd></div>
+      <div class="metaphor-item"><dt class="metaphor-label">天気</dt><dd class="metaphor-value">月時雨</dd></div>
+      <div class="metaphor-item"><dt class="metaphor-label">季節</dt><dd class="metaphor-value">夏の終わり</dd></div>
+      <div class="metaphor-item"><dt class="metaphor-label">香り</dt><dd class="metaphor-value">紙とインク</dd></div>
+      <div class="metaphor-item"><dt class="metaphor-label">宝石</dt><dd class="metaphor-value">ラブラドライト</dd></div>
+      <div class="metaphor-item"><dt class="metaphor-label">温度</dt><dd class="metaphor-value">入りたてのベッド</dd></div>
+    </dl>
     </div>
   </section>
 
