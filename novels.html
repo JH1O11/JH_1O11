@@ -89,11 +89,11 @@ SSはテキストではなく「ページ画像の集まり」として投稿・
 /* ビューア表示中は背面ページのスクロールを止める */
 body.viewer-open { overflow: hidden; }
 
-/* ダブルタップズーム抑止：ビューア内の操作要素に touch-action を明示する
-   （body への指定だけでは効かないブラウザがあるため、要素ごとに指定） */
-#novel-viewer button,
-#ss-stage,
-.ss-shield {
+/* ダブルタップズーム抑止：ビューア内の全要素に touch-action を明示する
+   （body への指定だけでは効かないブラウザがあり、タイトル文字や
+     ページ表示などボタン以外の要素が抜けていたため、ビューア全体を対象にする） */
+#novel-viewer,
+#novel-viewer * {
   touch-action: manipulation;
 }
 
