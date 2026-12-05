@@ -392,8 +392,20 @@ SSデータここまで
   var nextBtn = document.getElementById('page-next');
   var indicatorEl = document.getElementById('page-indicator');
 
-  /* ---------- 一覧カードの生成 ---------- */
-  NOVELS.forEach(function (novel, i) {
+  /* ---------- 一覧カードの生成（日付の新しい順／日付なしは最後） ---------- */
+  var sortedNovels = NOVELS.map(function (novel, i) {
+    return { novel: novel, index: i };
+  }).sort(function (a, b) {
+    var ad = a.novel.date || '';
+    var bd = b.novel.date || '';
+    if (ad && bd && ad !== bd) return bd.localeCompare(ad);
+    if (ad && !bd) return -1;
+    if (!ad && bd) return 1;
+    return a.index - b.index;
+  });
+  sortedNovels.forEach(function (entry) {
+    var novel = entry.novel;
+    var i = entry.index;
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'ss-card';
