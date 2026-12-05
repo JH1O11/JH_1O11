@@ -89,6 +89,14 @@ SSはテキストではなく「ページ画像の集まり」として投稿・
 /* ビューア表示中は背面ページのスクロールを止める */
 body.viewer-open { overflow: hidden; }
 
+/* ダブルタップズーム抑止：ビューア内の操作要素に touch-action を明示する
+   （body への指定だけでは効かないブラウザがあるため、要素ごとに指定） */
+#novel-viewer button,
+#ss-stage,
+.ss-shield {
+  touch-action: manipulation;
+}
+
 .viewer-head {
   display: flex;
   align-items: center;
@@ -488,6 +496,28 @@ SSデータここまで
     var ratio = (e.clientX - rect.left) / rect.width;
     if (ratio >= 0.5) goNext(); else goPrev();
   });
+
+  /* ダブルタップズーム抑止（ビューア内のみ）：
+     素早い2回目のタップはブラウザのズーム動作だけを止め、
+     タップ位置つきのクリックを手動で発火し直すことで、
+     「次へ」の連打や画像タップでのページ送りはそのまま効くようにする */
+  var lastViewerTouchEnd = 0;
+  viewerEl.addEventListener('touchend', function (e) {
+    var now = Date.now();
+    var isDoubleTap = (now - lastViewerTouchEnd) <= 350;
+    lastViewerTouchEnd = now;
+    if (!isDoubleTap) return;
+    e.preventDefault(); /* ズーム（と通常クリック生成）を止める */
+    var t = e.target;
+    if (!t || t.disabled) return;
+    var touch = e.changedTouches && e.changedTouches[0];
+    t.dispatchEvent(new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      clientX: touch ? touch.clientX : 0,
+      clientY: touch ? touch.clientY : 0
+    }));
+  }, { passive: false });
 
   /* キーボードの左右キーでもページ送りできる */
   document.addEventListener('keydown', function (e) {
