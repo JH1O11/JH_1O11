@@ -65,6 +65,7 @@
   cursor: pointer;
 }
 .gallery-grid .gallery-thumb {
+  position: relative;
   width: 100%;
   aspect-ratio: 3 / 4;
   background-size: cover;
@@ -81,6 +82,17 @@
   padding: 8px 10px;
   color: #1a1a1a;
   line-height: 1.5;
+}
+.gallery-count {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  padding: 2px 8px;
+  border-radius: 999px;
 }
 #gallery-empty { font-size: 1rem; }
 #lightbox {
@@ -181,6 +193,8 @@
      images/ にファイルを置いて、下の ITEMS に1行追加してください。
      category は "illust"（イラスト）／"template"（テンプレート）／
      "other"（その他）のどれかを指定します。
+     複数枚を1アイテムにまとめたいときは、src の代わりに
+     images: ["画像1", "画像2"] と書きます（拡大表示で前後に切り替わります）。
      ============================================================ */
   var ITEMS = [
     { src: "images/sample-01.webp", caption: "アメリア 1", category: "illust" },
@@ -188,7 +202,13 @@
     { src: "images/sample-03.webp", caption: "アメリア 3", category: "illust" },
     { src: "images/sample-04.webp", caption: "アメリア 4", category: "illust" },
     { src: "images/sample-05.webp", caption: "アメリア 5", category: "illust" },
-    { src: "images/sample-06.webp", caption: "アメリア 6", category: "illust" }
+    { src: "images/sample-06.webp", caption: "アメリア 6", category: "illust" },
+    { src: "images/tpl-report-card.webp", caption: "REPORT CARD", category: "template" },
+    { src: "images/tpl-valentine.webp", caption: "For my Valentine", category: "template" },
+    { src: "images/tpl-neko.webp", caption: "猫になったあなた", category: "template" },
+    { images: ["images/tpl-hand-in-hand-01.webp", "images/tpl-hand-in-hand-02.webp"], caption: "Hand in Hand", category: "template" },
+    { src: "images/tpl-dialogue-sheet.webp", caption: "DIALOGUE SHEET", category: "template" },
+    { src: "images/tpl-campanula.webp", caption: "贖罪のカンパニュラ", category: "other" }
     // 例：{ src: "images/example.webp", caption: "説明", category: "template" },
   ];
   /* ============================================================
@@ -203,6 +223,13 @@
     var caption = document.getElementById('lightbox-caption');
     var currentList = [];
     var current = 0;
+    var currentImg = 0;
+
+    // アイテムの画像一覧（セットは images、通常は src 1枚）
+    function itemImages(it) {
+      if (it.images && it.images.length) return it.images;
+      return it.src ? [it.src] : [];
+    }
 
     function render(category) {
       currentList = ITEMS.filter(function (it) { return it.category === category; });
@@ -213,7 +240,14 @@
         // 保存対策：<img> は使わず、div の background-image で表示する
         var thumb = document.createElement('div');
         thumb.className = 'gallery-thumb';
-        thumb.style.backgroundImage = 'url("' + it.src + '")';
+        var imgs = itemImages(it);
+        thumb.style.backgroundImage = 'url("' + (imgs[0] || '') + '")';
+        if (imgs.length > 1) {
+          var badge = document.createElement('span');
+          badge.className = 'gallery-count';
+          badge.textContent = imgs.length + '枚';
+          thumb.appendChild(badge);
+        }
         // 保険：スタイルシート側のルールが何らかの理由で効かなくても
         // タイルの高さと表示方法が崩れないよう、要の指定は直接も入れる
         thumb.style.display = 'block';
@@ -233,20 +267,37 @@
       });
     }
 
-    function show(i) {
+    function show(i, imgIdx) {
       if (currentList.length === 0) return;
       current = (i + currentList.length) % currentList.length;
+      var imgs = itemImages(currentList[current]);
+      if (imgs.length === 0) return;
+      currentImg = (((imgIdx || 0) % imgs.length) + imgs.length) % imgs.length;
       // 保存対策：<img> は使わず、div の background-image で表示する
-      stage.style.backgroundImage = 'url("' + currentList[current].src + '")';
+      stage.style.backgroundImage = 'url("' + imgs[currentImg] + '")';
       // 保険：表示ボックスの大きさと表示方法を直接も指定する
       stage.style.width = 'min(92vw, 900px)';
       stage.style.height = '74vh';
       stage.style.backgroundSize = 'contain';
       stage.style.backgroundPosition = 'center';
       stage.style.backgroundRepeat = 'no-repeat';
-      stage.setAttribute('aria-label', currentList[current].caption || '');
-      caption.textContent = currentList[current].caption || '';
+      var capText = currentList[current].caption || '';
+      stage.setAttribute('aria-label', capText);
+      // セット（複数枚）のときだけ「（1 / 2）」のような現在位置を添える
+      caption.textContent = imgs.length > 1
+        ? capText + '（' + (currentImg + 1) + ' / ' + imgs.length + '）'
+        : capText;
       lightbox.classList.add('open');
+    }
+    // 前／次：セット内ではセットの画像を切り替え、端では前後のアイテムへ移る
+    function step(d) {
+      if (currentList.length === 0) return;
+      var imgs = itemImages(currentList[current]);
+      var ni = currentImg + d;
+      if (ni >= 0 && ni < imgs.length) { show(current, ni); return; }
+      var target = (current + d + currentList.length) % currentList.length;
+      var tImgs = itemImages(currentList[target]);
+      show(target, d > 0 ? 0 : tImgs.length - 1);
     }
     function hide() { lightbox.classList.remove('open'); }
 
@@ -272,16 +323,16 @@
     });
 
     document.getElementById('lightbox-close').addEventListener('click', hide);
-    document.getElementById('lightbox-prev').addEventListener('click', function () { show(current - 1); });
-    document.getElementById('lightbox-next').addEventListener('click', function () { show(current + 1); });
+    document.getElementById('lightbox-prev').addEventListener('click', function () { step(-1); });
+    document.getElementById('lightbox-next').addEventListener('click', function () { step(1); });
     lightbox.addEventListener('click', function (e) {
       if (e.target === lightbox) hide();
     });
     document.addEventListener('keydown', function (e) {
       if (!lightbox.classList.contains('open')) return;
       if (e.key === 'Escape') hide();
-      if (e.key === 'ArrowLeft') show(current - 1);
-      if (e.key === 'ArrowRight') show(current + 1);
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
     });
 
     render('illust');
