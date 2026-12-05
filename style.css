@@ -265,49 +265,6 @@ footer {
   font-weight: 400;
 }
 
-/* ---------- アコーディオン（プロフィール用） ---------- */
-.accordion {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  margin-bottom: 12px;
-  overflow: hidden;
-}
-.accordion > summary {
-  list-style: none;
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 1.02rem;
-  line-height: 1.5;
-  padding: 15px 44px 15px 18px;
-  min-height: 44px;
-  position: relative;
-  background: var(--surface);
-}
-.accordion > summary::-webkit-details-marker { display: none; }
-.accordion > summary::after {
-  content: "";
-  position: absolute;
-  right: 18px;
-  top: 50%;
-  width: 9px;
-  height: 9px;
-  border-right: 2px solid var(--muted);
-  border-bottom: 2px solid var(--muted);
-  transform: translateY(-70%) rotate(45deg);
-  transition: transform 0.3s ease;
-}
-.accordion[open] > summary::after {
-  transform: translateY(-30%) rotate(-135deg);
-}
-.accordion[open] > summary {
-  border-bottom: 1px solid var(--border);
-}
-.accordion-body {
-  padding: 6px 18px 16px;
-  background: var(--bg);
-}
-
 /* ---------- 合言葉ゲート ---------- */
 #gate-overlay {
   position: fixed;
@@ -754,31 +711,6 @@ h4.sub-sub-title {
   color: var(--muted);
   font-size: 1.25rem;
   flex-shrink: 0;
-}
-
-/* ---------- アコーディオン内の「閉じる」ボタン（プロフィール） ---------- */
-.accordion-foot {
-  text-align: center;
-  padding: 14px 0 4px;
-  margin-top: 8px;
-  border-top: 1px solid var(--border);
-}
-/* 控えめな小型ボタン：幅いっぱいにせず、色も主張しない形にする。
-   ただしタップしやすいよう高さ44pxは確保する */
-.accordion-close {
-  display: inline-block;
-  width: auto;
-  margin: 0 auto;
-  font-family: inherit;
-  font-size: 0.9rem;
-  font-weight: 500;
-  min-height: 44px;
-  padding: 8px 20px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--muted);
-  cursor: pointer;
 }
 
 /* ---------- トップへもどるボタン（全ページ共通・右下固定） ---------- */

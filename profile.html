@@ -8,6 +8,80 @@
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>プロフィール | JMデータベース</title>
 <link rel="stylesheet" href="style.css?v=10">
+<style>
+/* ---------- プロフィール：項目一覧ボタン ---------- */
+.profile-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.profile-menu-button {
+  font-family: inherit;
+  width: 100%;
+  text-align: left;
+  font-weight: 700;
+  font-size: 1.02rem;
+  line-height: 1.5;
+  padding: 15px 44px 15px 18px;
+  min-height: 44px;
+  position: relative;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.profile-menu-button::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+/* ---------- プロフィール：項目の全画面表示 ---------- */
+/* SSページのビューアと同じ考え方で、画面全体に固定表示する。
+   下部タブバー（z-index 950）より上に出して画面いっぱいに使う */
+body.profile-open { overflow: hidden; }
+.profile-section[hidden] { display: none; }
+.profile-section.open {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--bg);
+  flex-direction: column;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+}
+.profile-viewer-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  margin-bottom: 10px;
+}
+.profile-viewer-head .back-button {
+  margin-bottom: 0;
+  flex: 0 0 auto;
+}
+.profile-viewer-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0;
+}
+.profile-viewer-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 2px 12px;
+}
+</style>
 </head>
 <body>
 
@@ -16,301 +90,191 @@
 </header>
 
 <main>
-  <h2 class="page-title">キャラクタープロフィール</h2>
-
-  <details class="accordion">
-    <summary>基本情報</summary>
-    <div class="accordion-body">
-      <table class="compare-table">
-        <thead>
-          <tr><th class="col-item">項目</th><th class="col-jack">ジャック</th><th class="col-amelia">アメリア</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">名前</th><td class="cell-jack" data-label="ジャック">Jack Howl</td><td class="cell-amelia" data-label="アメリア">Amelia Harper</td></tr>
-          <tr><th scope="row">学籍番号</th><td class="cell-jack" data-label="ジャック">1年B組 11番</td><td class="cell-amelia" data-label="アメリア">1年B組 10番</td></tr>
-          <tr><th scope="row">誕生日</th><td class="cell-jack" data-label="ジャック">10月11日</td><td class="cell-amelia" data-label="アメリア">9月12日</td></tr>
-          <tr><th scope="row">年齢</th><td class="cell-jack" data-label="ジャック">16</td><td class="cell-amelia" data-label="アメリア">16</td></tr>
-          <tr><th scope="row">身長</th><td class="cell-jack" data-label="ジャック">192cm</td><td class="cell-amelia" data-label="アメリア">152cm</td></tr>
-          <tr><th scope="row">利き手</th><td class="cell-jack" data-label="ジャック">右</td><td class="cell-amelia" data-label="アメリア">右</td></tr>
-          <tr><th scope="row">出身</th><td class="cell-jack" data-label="ジャック">輝石の国</td><td class="cell-amelia" data-label="アメリア">輝石の国</td></tr>
-          <tr><th scope="row">部活</th><td class="cell-jack" data-label="ジャック">陸上部</td><td class="cell-amelia" data-label="アメリア">馬術部</td></tr>
-          <tr><th scope="row">得意科目</th><td class="cell-jack" data-label="ジャック">防衛魔法</td><td class="cell-amelia" data-label="アメリア">魔法薬学</td></tr>
-          <tr><th scope="row">趣味</th><td class="cell-jack" data-label="ジャック">サボテン栽培</td><td class="cell-amelia" data-label="アメリア">観劇、カメラ</td></tr>
-          <tr><th scope="row">嫌いなこと</th><td class="cell-jack" data-label="ジャック">無駄な喧嘩</td><td class="cell-amelia" data-label="アメリア">嘘をつかれること</td></tr>
-          <tr><th scope="row">好きな食べ物</th><td class="cell-jack" data-label="ジャック">洋梨のコンポート</td><td class="cell-amelia" data-label="アメリア">ポップコーン</td></tr>
-          <tr><th scope="row">嫌いな食べ物</th><td class="cell-jack" data-label="ジャック">ねぎ</td><td class="cell-amelia" data-label="アメリア">味の薄いもの</td></tr>
-          <tr><th scope="row">特技</th><td class="cell-jack" data-label="ジャック">スノーボード</td><td class="cell-amelia" data-label="アメリア">手芸</td></tr>
-          <tr><th scope="row">紹介文</th><td class="cell-jack" data-label="ジャック">アメリアと同じ新1年生。序列に厳しい硬派な不良。己の力を磨くことに余念がなく、他人と馴れ合うことを嫌う。</td><td class="cell-amelia" data-label="アメリア">ハーツラビュル寮の1年生。人前では笑顔で過ごしているが、実際は口下手で内気。誰かに愛されたいと願うも、自分を愛する方法さえ知らない。</td></tr>
-        </tbody>
-      </table>
-      <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
+  <div id="profile-list">
+    <h2 class="page-title">キャラクタープロフィール</h2>
+    <div class="profile-menu">
+      <button type="button" class="profile-menu-button" data-section="profile-sec-1">基本情報</button>
+      <button type="button" class="profile-menu-button" data-section="profile-sec-2">その他詳しい情報</button>
+      <button type="button" class="profile-menu-button" data-section="profile-sec-3">ユニーク魔法</button>
+      <button type="button" class="profile-menu-button" data-section="profile-sec-4">ボイス集</button>
+      <button type="button" class="profile-menu-button" data-section="profile-sec-5">ふたりを例えるなら</button>
+      <button type="button" class="profile-menu-button" data-section="profile-sec-6">イメージソングと歌詞</button>
     </div>
-  </details>
+  </div>
 
-  <details class="accordion">
-    <summary>その他詳しい情報</summary>
-    <div class="accordion-body">
-      <table class="compare-table">
-        <thead>
-          <tr><th class="col-item">項目</th><th class="col-jack">ジャック</th><th class="col-amelia">アメリア</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">カウントダウンセリフ</th><td class="cell-jack" data-label="ジャック">お友達ごっこなら他をあたれよ。俺は自分のために、必要なことをするだけだ。</td><td class="cell-amelia" data-label="アメリア">あなたは、「本当の自分」って何だと思う？</td></tr>
-          <tr><th scope="row">メインカラー</th><td class="cell-jack" data-label="ジャック"><span class="swatch" style="background:#C4B8AA"></span>#C4B8AA</td><td class="cell-amelia" data-label="アメリア"><span class="swatch" style="background:#D2A3CB"></span>#D2A3CB</td></tr>
-          <tr><th scope="row">サブカラー</th><td class="cell-jack" data-label="ジャック"><span class="swatch" style="background:#F3D67C"></span>#F3D67C</td><td class="cell-amelia" data-label="アメリア"><span class="swatch" style="background:#F6D483"></span>#F6D483</td></tr>
-          <tr><th scope="row">アイコン</th><td class="cell-jack" data-label="ジャック">オオカミ</td><td class="cell-amelia" data-label="アメリア">カンパニュラ（花）</td></tr>
-          <tr><th scope="row">カード5枚称号</th><td class="cell-jack" data-label="ジャック">群れの異分子</td><td class="cell-amelia" data-label="アメリア">囚われの道化師</td></tr>
-          <tr><th scope="row">カード10枚称号</th><td class="cell-jack" data-label="ジャック">孤高の一匹狼</td><td class="cell-amelia" data-label="アメリア">贖罪のカンパニュラ</td></tr>
-          <tr><th scope="row">呼び名（ルク）</th><td class="cell-jack" data-label="ジャック">ムシュー・タフガイ</td><td class="cell-amelia" data-label="アメリア">ミス・クラルテ</td></tr>
-          <tr><th scope="row">呼び名（フロ）</th><td class="cell-jack" data-label="ジャック">ウニちゃん</td><td class="cell-amelia" data-label="アメリア">ウミホタルちゃん</td></tr>
-        </tbody>
-      </table>
-      <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
+  <section class="profile-section" id="profile-sec-1" hidden aria-label="基本情報">
+    <div class="profile-viewer-head">
+      <button type="button" class="back-button profile-back">← もどる</button>
+      <h2 class="profile-viewer-title">基本情報</h2>
     </div>
-  </details>
-
-  <details class="accordion">
-    <summary>ユニーク魔法</summary>
-    <div class="accordion-body">
-      <table class="compare-table">
-        <thead>
-          <tr><th class="col-item">項目</th><th class="col-jack">ジャック</th><th class="col-amelia">アメリア</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">魔法名</th><td class="cell-jack" data-label="ジャック">「月夜を破る遠吠え」（アインリッシュビースト）</td><td class="cell-amelia" data-label="アメリア">「髪の毛を下ろして」（アイウィルプロテクトユー）</td></tr>
-          <tr><th scope="row">詠唱</th><td class="cell-jack" data-label="ジャック">もっと速く、もっと鋭く、もっと強く</td><td class="cell-amelia" data-label="アメリア">この魔法が、誰かの救いになりますように</td></tr>
-          <tr><th scope="row">発動条件</th><td class="cell-jack" data-label="ジャック">遠吠えを上げる（？）</td><td class="cell-amelia" data-label="アメリア">髪を下ろし、対象者に近づく</td></tr>
-          <tr><th scope="row">発動演出</th><td class="cell-jack" data-label="ジャック">白い体毛に覆われた巨大な狼に変身する</td><td class="cell-amelia" data-label="アメリア">髪色が金色に発光する。</td></tr>
-          <tr><th scope="row">効果</th><td class="cell-jack" data-label="ジャック">五感が敏感になる。特に嗅覚が鋭くなる。時速60~70キロで走れるようになる。</td><td class="cell-amelia" data-label="アメリア">対象のエネルギーを吸収し、一時的に気絶させる。吸収したエネルギーを第三者に譲渡し、傷や病を治す。</td></tr>
-          <tr><th scope="row">代償</th><td class="cell-jack" data-label="ジャック">変身している間はずっと魔力を消費し続ける。発動中は人語を話すことができなくなる。</td><td class="cell-amelia" data-label="アメリア">身体のどこかに「太陽の印」が刻まれる。（太陽の印は消えたプリンセスの象徴として忌避されている）</td></tr>
-          <tr><th scope="row">発現時期</th><td class="cell-jack" data-label="ジャック">9歳か10歳</td><td class="cell-amelia" data-label="アメリア">―</td></tr>
-          <tr><th scope="row">備考欄</th><td class="cell-jack" data-label="ジャック">走るのは狼姿の方が断然気持ちいい。時速60～70キロで走れるため同じ時間でも変身してるほうが遠くに行ける。走る速度を利用すれば10メートル越えのジャンプができるのも気に入ってる。あたり一面に雪が積もった銀世界を力いっぱい駆け回るときなんかは最高の気分。</td><td class="cell-amelia" data-label="アメリア">“塔の魔女”が使用したとされる古い系譜の魔法。「本当は、自分こそ救われたかった」という祈り。叶わなかった自身の願いを諦めて生まれた、自己犠牲による他者救済の言葉。太陽の印は現在発現時のみ、心臓付近に記されている。</td></tr>
-        </tbody>
-      </table>
-      <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
+    <div class="profile-viewer-body">
+    <table class="compare-table">
+      <thead>
+        <tr><th class="col-item">項目</th><th class="col-jack">ジャック</th><th class="col-amelia">アメリア</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">名前</th><td class="cell-jack" data-label="ジャック">Jack Howl</td><td class="cell-amelia" data-label="アメリア">Amelia Harper</td></tr>
+        <tr><th scope="row">学籍番号</th><td class="cell-jack" data-label="ジャック">1年B組 11番</td><td class="cell-amelia" data-label="アメリア">1年B組 10番</td></tr>
+        <tr><th scope="row">誕生日</th><td class="cell-jack" data-label="ジャック">10月11日</td><td class="cell-amelia" data-label="アメリア">9月12日</td></tr>
+        <tr><th scope="row">年齢</th><td class="cell-jack" data-label="ジャック">16</td><td class="cell-amelia" data-label="アメリア">16</td></tr>
+        <tr><th scope="row">身長</th><td class="cell-jack" data-label="ジャック">192cm</td><td class="cell-amelia" data-label="アメリア">152cm</td></tr>
+        <tr><th scope="row">利き手</th><td class="cell-jack" data-label="ジャック">右</td><td class="cell-amelia" data-label="アメリア">右</td></tr>
+        <tr><th scope="row">出身</th><td class="cell-jack" data-label="ジャック">輝石の国</td><td class="cell-amelia" data-label="アメリア">輝石の国</td></tr>
+        <tr><th scope="row">部活</th><td class="cell-jack" data-label="ジャック">陸上部</td><td class="cell-amelia" data-label="アメリア">馬術部</td></tr>
+        <tr><th scope="row">得意科目</th><td class="cell-jack" data-label="ジャック">防衛魔法</td><td class="cell-amelia" data-label="アメリア">魔法薬学</td></tr>
+        <tr><th scope="row">趣味</th><td class="cell-jack" data-label="ジャック">サボテン栽培</td><td class="cell-amelia" data-label="アメリア">観劇、カメラ</td></tr>
+        <tr><th scope="row">嫌いなこと</th><td class="cell-jack" data-label="ジャック">無駄な喧嘩</td><td class="cell-amelia" data-label="アメリア">嘘をつかれること</td></tr>
+        <tr><th scope="row">好きな食べ物</th><td class="cell-jack" data-label="ジャック">洋梨のコンポート</td><td class="cell-amelia" data-label="アメリア">ポップコーン</td></tr>
+        <tr><th scope="row">嫌いな食べ物</th><td class="cell-jack" data-label="ジャック">ねぎ</td><td class="cell-amelia" data-label="アメリア">味の薄いもの</td></tr>
+        <tr><th scope="row">特技</th><td class="cell-jack" data-label="ジャック">スノーボード</td><td class="cell-amelia" data-label="アメリア">手芸</td></tr>
+        <tr><th scope="row">紹介文</th><td class="cell-jack" data-label="ジャック">アメリアと同じ新1年生。序列に厳しい硬派な不良。己の力を磨くことに余念がなく、他人と馴れ合うことを嫌う。</td><td class="cell-amelia" data-label="アメリア">ハーツラビュル寮の1年生。人前では笑顔で過ごしているが、実際は口下手で内気。誰かに愛されたいと願うも、自分を愛する方法さえ知らない。</td></tr>
+      </tbody>
+    </table>
     </div>
-  </details>
+  </section>
 
-  <details class="accordion">
-    <summary>ボイス集</summary>
-    <div class="accordion-body">
-      <table class="compare-table">
-        <thead>
-          <tr><th class="col-item">項目</th><th class="col-jack">ジャック</th><th class="col-amelia">アメリア</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">共通・ログインボーナス①</th><td class="cell-jack" data-label="ジャック">お、来たのか。トレーニングは毎日やらねえと意味がねえからな。サボんなよ。</td><td class="cell-amelia" data-label="アメリア">その努力は、きっと誰かが見てくれてるよ。……少なくとも、私はずっと見てるからね。</td></tr>
-          <tr><th scope="row">共通・ログインボーナス②</th><td class="cell-jack" data-label="ジャック">お前なかなか根性あるよな。……あ！？なんだよ。少し褒めたくらいでちょうしのんじゃねえ。</td><td class="cell-amelia" data-label="アメリア">―</td></tr>
-        </tbody>
-      </table>
-      <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
+  <section class="profile-section" id="profile-sec-2" hidden aria-label="その他詳しい情報">
+    <div class="profile-viewer-head">
+      <button type="button" class="back-button profile-back">← もどる</button>
+      <h2 class="profile-viewer-title">その他詳しい情報</h2>
     </div>
-  </details>
-
-
-
-  <details class="accordion">
-    <summary>ふたりを例えるなら</summary>
-    <div class="accordion-body">
-      <table class="profile-table">
-        <tr><th>色</th><td>ドーンピンク</td></tr>
-        <tr><th>花</th><td>スノードロップ</td></tr>
-        <tr><th>天気</th><td>月時雨</td></tr>
-        <tr><th>季節</th><td>夏の終わり</td></tr>
-        <tr><th>香り</th><td>紙とインク</td></tr>
-        <tr><th>宝石</th><td>ラブラドライト</td></tr>
-        <tr><th>温度</th><td>入りたてのベッド</td></tr>
-      </table>
-      <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
+    <div class="profile-viewer-body">
+    <table class="compare-table">
+      <thead>
+        <tr><th class="col-item">項目</th><th class="col-jack">ジャック</th><th class="col-amelia">アメリア</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">カウントダウンセリフ</th><td class="cell-jack" data-label="ジャック">お友達ごっこなら他をあたれよ。俺は自分のために、必要なことをするだけだ。</td><td class="cell-amelia" data-label="アメリア">あなたは、「本当の自分」って何だと思う？</td></tr>
+        <tr><th scope="row">メインカラー</th><td class="cell-jack" data-label="ジャック"><span class="swatch" style="background:#C4B8AA"></span>#C4B8AA</td><td class="cell-amelia" data-label="アメリア"><span class="swatch" style="background:#D2A3CB"></span>#D2A3CB</td></tr>
+        <tr><th scope="row">サブカラー</th><td class="cell-jack" data-label="ジャック"><span class="swatch" style="background:#F3D67C"></span>#F3D67C</td><td class="cell-amelia" data-label="アメリア"><span class="swatch" style="background:#F6D483"></span>#F6D483</td></tr>
+        <tr><th scope="row">アイコン</th><td class="cell-jack" data-label="ジャック">オオカミ</td><td class="cell-amelia" data-label="アメリア">カンパニュラ（花）</td></tr>
+        <tr><th scope="row">カード5枚称号</th><td class="cell-jack" data-label="ジャック">群れの異分子</td><td class="cell-amelia" data-label="アメリア">囚われの道化師</td></tr>
+        <tr><th scope="row">カード10枚称号</th><td class="cell-jack" data-label="ジャック">孤高の一匹狼</td><td class="cell-amelia" data-label="アメリア">贖罪のカンパニュラ</td></tr>
+        <tr><th scope="row">呼び名（ルク）</th><td class="cell-jack" data-label="ジャック">ムシュー・タフガイ</td><td class="cell-amelia" data-label="アメリア">ミス・クラルテ</td></tr>
+        <tr><th scope="row">呼び名（フロ）</th><td class="cell-jack" data-label="ジャック">ウニちゃん</td><td class="cell-amelia" data-label="アメリア">ウミホタルちゃん</td></tr>
+      </tbody>
+    </table>
     </div>
-  </details>
+  </section>
 
-  <details class="accordion">
-    <summary>イメージソングと歌詞</summary>
-    <div class="accordion-body">
-      <table class="profile-table">
-        <tr><th>曲名</th><td>MAGIC</td></tr>
-        <tr><th>アーティスト</th><td>Mrs.GreenApple</td></tr>
-        <tr><th>歌詞</th><td>寂しい夜隠れるシャイな君だけど</td></tr>
-      </table>
-      <div class="accordion-foot"><button type="button" class="accordion-close">✕ 閉じる</button></div>
+  <section class="profile-section" id="profile-sec-3" hidden aria-label="ユニーク魔法">
+    <div class="profile-viewer-head">
+      <button type="button" class="back-button profile-back">← もどる</button>
+      <h2 class="profile-viewer-title">ユニーク魔法</h2>
     </div>
-  </details>
+    <div class="profile-viewer-body">
+    <table class="compare-table">
+      <thead>
+        <tr><th class="col-item">項目</th><th class="col-jack">ジャック</th><th class="col-amelia">アメリア</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">魔法名</th><td class="cell-jack" data-label="ジャック">「月夜を破る遠吠え」（アインリッシュビースト）</td><td class="cell-amelia" data-label="アメリア">「髪の毛を下ろして」（アイウィルプロテクトユー）</td></tr>
+        <tr><th scope="row">詠唱</th><td class="cell-jack" data-label="ジャック">もっと速く、もっと鋭く、もっと強く</td><td class="cell-amelia" data-label="アメリア">この魔法が、誰かの救いになりますように</td></tr>
+        <tr><th scope="row">発動条件</th><td class="cell-jack" data-label="ジャック">遠吠えを上げる（？）</td><td class="cell-amelia" data-label="アメリア">髪を下ろし、対象者に近づく</td></tr>
+        <tr><th scope="row">発動演出</th><td class="cell-jack" data-label="ジャック">白い体毛に覆われた巨大な狼に変身する</td><td class="cell-amelia" data-label="アメリア">髪色が金色に発光する。</td></tr>
+        <tr><th scope="row">効果</th><td class="cell-jack" data-label="ジャック">五感が敏感になる。特に嗅覚が鋭くなる。時速60~70キロで走れるようになる。</td><td class="cell-amelia" data-label="アメリア">対象のエネルギーを吸収し、一時的に気絶させる。吸収したエネルギーを第三者に譲渡し、傷や病を治す。</td></tr>
+        <tr><th scope="row">代償</th><td class="cell-jack" data-label="ジャック">変身している間はずっと魔力を消費し続ける。発動中は人語を話すことができなくなる。</td><td class="cell-amelia" data-label="アメリア">身体のどこかに「太陽の印」が刻まれる。（太陽の印は消えたプリンセスの象徴として忌避されている）</td></tr>
+        <tr><th scope="row">発現時期</th><td class="cell-jack" data-label="ジャック">9歳か10歳</td><td class="cell-amelia" data-label="アメリア">―</td></tr>
+        <tr><th scope="row">備考欄</th><td class="cell-jack" data-label="ジャック">走るのは狼姿の方が断然気持ちいい。時速60～70キロで走れるため同じ時間でも変身してるほうが遠くに行ける。走る速度を利用すれば10メートル越えのジャンプができるのも気に入ってる。あたり一面に雪が積もった銀世界を力いっぱい駆け回るときなんかは最高の気分。</td><td class="cell-amelia" data-label="アメリア">“塔の魔女”が使用したとされる古い系譜の魔法。「本当は、自分こそ救われたかった」という祈り。叶わなかった自身の願いを諦めて生まれた、自己犠牲による他者救済の言葉。太陽の印は現在発現時のみ、心臓付近に記されている。</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="profile-section" id="profile-sec-4" hidden aria-label="ボイス集">
+    <div class="profile-viewer-head">
+      <button type="button" class="back-button profile-back">← もどる</button>
+      <h2 class="profile-viewer-title">ボイス集</h2>
+    </div>
+    <div class="profile-viewer-body">
+    <table class="compare-table">
+      <thead>
+        <tr><th class="col-item">項目</th><th class="col-jack">ジャック</th><th class="col-amelia">アメリア</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">共通・ログインボーナス①</th><td class="cell-jack" data-label="ジャック">お、来たのか。トレーニングは毎日やらねえと意味がねえからな。サボんなよ。</td><td class="cell-amelia" data-label="アメリア">その努力は、きっと誰かが見てくれてるよ。……少なくとも、私はずっと見てるからね。</td></tr>
+        <tr><th scope="row">共通・ログインボーナス②</th><td class="cell-jack" data-label="ジャック">お前なかなか根性あるよな。……あ！？なんだよ。少し褒めたくらいでちょうしのんじゃねえ。</td><td class="cell-amelia" data-label="アメリア">―</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="profile-section" id="profile-sec-5" hidden aria-label="ふたりを例えるなら">
+    <div class="profile-viewer-head">
+      <button type="button" class="back-button profile-back">← もどる</button>
+      <h2 class="profile-viewer-title">ふたりを例えるなら</h2>
+    </div>
+    <div class="profile-viewer-body">
+    <table class="profile-table">
+      <tr><th>色</th><td>ドーンピンク</td></tr>
+      <tr><th>花</th><td>スノードロップ</td></tr>
+      <tr><th>天気</th><td>月時雨</td></tr>
+      <tr><th>季節</th><td>夏の終わり</td></tr>
+      <tr><th>香り</th><td>紙とインク</td></tr>
+      <tr><th>宝石</th><td>ラブラドライト</td></tr>
+      <tr><th>温度</th><td>入りたてのベッド</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <section class="profile-section" id="profile-sec-6" hidden aria-label="イメージソングと歌詞">
+    <div class="profile-viewer-head">
+      <button type="button" class="back-button profile-back">← もどる</button>
+      <h2 class="profile-viewer-title">イメージソングと歌詞</h2>
+    </div>
+    <div class="profile-viewer-body">
+    <table class="profile-table">
+      <tr><th>曲名</th><td>MAGIC</td></tr>
+      <tr><th>アーティスト</th><td>Mrs.GreenApple</td></tr>
+      <tr><th>歌詞</th><td>寂しい夜隠れるシャイな君だけど</td></tr>
+    </table>
+    </div>
+  </section>
 </main>
 
 <script>
   (function () {
-    // アコーディオンの開閉アニメーション
-    // 見出し（summary）のクリックでも「✕ 閉じる」ボタンでも、
-    // 高さがなめらかに（約0.42秒・イージング付き）変化して開閉する。
-    // アニメーション中の連打は、現在表示中の高さから反転するので壊れない。
-    var DURATION = 420;
-    var EASING = 'cubic-bezier(0.33, 0, 0.2, 1)';
-    var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var canAnimate = !!(window.Element && Element.prototype.animate);
+    // 項目ボタンを押すと、その項目を全画面表示する。
+    // 「もどる」で項目一覧に戻る。
+    var sections = document.querySelectorAll('.profile-section');
 
-    // EASING（cubic-bezier(0.33, 0, 0.2, 1)）をJS側でも使えるようにしたもの。
-    // 閉じるアニメーションとスクロールを同じイージング・同じ長さで動かすために使う。
-    var easeFn = (function () {
-      var x1 = 0.33, y1 = 0, x2 = 0.2, y2 = 1;
-      var cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
-      var cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
-      function sampleX(t) { return ((ax * t + bx) * t + cx) * t; }
-      function sampleY(t) { return ((ay * t + by) * t + cy) * t; }
-      function sampleDerivX(t) { return (3 * ax * t + 2 * bx) * t + cx; }
-      return function (x) {
-        var t = x, i, err, d;
-        for (i = 0; i < 5; i++) {
-          err = sampleX(t) - x;
-          if (Math.abs(err) < 1e-4) return sampleY(t);
-          d = sampleDerivX(t);
-          if (Math.abs(d) < 1e-4) break;
-          t -= err / d;
-        }
-        var lo = 0, hi = 1;
-        t = x;
-        while (hi - lo > 1e-4) {
-          if (sampleX(t) < x) { lo = t; } else { hi = t; }
-          t = (lo + hi) / 2;
-        }
-        return sampleY(t);
-      };
-    })();
-
-    // 見出し位置へのスムーズスクロール（開く時と「✕ 閉じる」で戻る時で共用）。
-    // 開閉アニメーションと同じ長さ・同じイージングで動かすので、
-    // 画面のスクロールとアコーディオンの開閉が一体になって見える。
-    // 実行中のものがあれば止める（ユーザーがホイール／タッチで動かした場合も止める）。
-    var scrollAnimId = null;
-    function cancelScrollBack() {
-      if (scrollAnimId !== null) { cancelAnimationFrame(scrollAnimId); scrollAnimId = null; }
-      window.removeEventListener('wheel', cancelScrollBack);
-      window.removeEventListener('touchmove', cancelScrollBack);
-    }
-    // そのセクションの見出しが画面上部（少しだけ余白）に来るスクロール位置
-    function summaryTargetY(det) {
-      var OFFSET = 8; // 見出しが画面最上部にぴったり張り付かないよう少し空ける
-      return Math.max(0, det.getBoundingClientRect().top + window.pageYOffset - OFFSET);
-    }
-    function animateScrollToSummary(det, onlyIfAbove) {
-      cancelScrollBack();
-      var targetY = summaryTargetY(det);
-      // 戻る時だけ：見出しがすでに画面内に見えている場合は無理に動かさない
-      if (onlyIfAbove && window.pageYOffset <= targetY + 1) return;
-      // アニメーション不可・モーション軽減設定時は即座に移動
-      if (!canAnimate || reduceMotion) { window.scrollTo(0, targetY); return; }
-      var startY = window.pageYOffset;
-      if (Math.abs(targetY - startY) <= 1) return; // ほぼ目的位置なら動かさない
-      var startTime = null;
-      window.addEventListener('wheel', cancelScrollBack, { passive: true });
-      window.addEventListener('touchmove', cancelScrollBack, { passive: true });
-      function step(now) {
-        if (startTime === null) startTime = now;
-        var t = Math.min(1, (now - startTime) / DURATION);
-        // 目標は毎フレーム取り直す（他のアコーディオンの開閉で
-        // 見出しの文書上の位置が動いても、正しい位置に着地する）
-        var ty = summaryTargetY(det);
-        window.scrollTo(0, Math.round(startY + (ty - startY) * easeFn(t)));
-        if (t < 1) { scrollAnimId = requestAnimationFrame(step); }
-        else { cancelScrollBack(); }
-      }
-      scrollAnimId = requestAnimationFrame(step);
-    }
-    // 「✕ 閉じる」で閉じた時、そのセクションの見出し位置まで画面を戻す
-    function scrollBackToSummary(det) {
-      animateScrollToSummary(det, true);
-    }
-    // トグルを開いた時、そのセクションの見出しが画面上部に来るようスクロールする。
-    // 見出し自体は自分の開閉アニメーションでは位置が変わらないので、
-    // 開くのと同時にスクロールを始めると自然に連動する
-    function scrollToSummaryOnOpen(det) {
-      animateScrollToSummary(det, false);
-    }
-
-    function animateAccordion(det, opening) {
-      var body = det.querySelector('.accordion-body');
-      if (!body) { det.open = opening; return; }
-      // アニメーション不可・モーション軽減設定時は即時切り替え
-      if (!canAnimate || reduceMotion) { det._accTarget = opening; det.open = opening; return; }
-      // すでに目的の状態で止まっている場合は何もしない
-      if (!det._accAnim && det.open === opening) { det._accTarget = opening; return; }
-
-      // 実行中のアニメーションがあれば、現在表示中の高さを起点にする
-      var startHeight = body.getBoundingClientRect().height;
-      if (det._accAnim) { det._accAnim.cancel(); det._accAnim = null; }
-
-      var token = (det._accToken || 0) + 1;
-      det._accToken = token;
-      det._accTarget = opening;
-
-      if (opening) det.open = true;
-
-      var naturalHeight = body.offsetHeight; // padding込みの自然な高さ
-      var cs = window.getComputedStyle(body);
-      var padTop = parseFloat(cs.paddingTop) || 0;
-      var padBottom = parseFloat(cs.paddingBottom) || 0;
-      var ratio = naturalHeight > 0 ? Math.min(1, startHeight / naturalHeight) : 0;
-
-      var fromFrame = {
-        height: startHeight + 'px',
-        opacity: String(ratio),
-        paddingTop: (padTop * ratio) + 'px',
-        paddingBottom: (padBottom * ratio) + 'px'
-      };
-      var toFrame = opening
-        ? { height: naturalHeight + 'px', opacity: '1', paddingTop: padTop + 'px', paddingBottom: padBottom + 'px' }
-        : { height: '0px', opacity: '0', paddingTop: '0px', paddingBottom: '0px' };
-
-      body.style.overflow = 'hidden';
-      var anim = body.animate([fromFrame, toFrame], {
-        duration: DURATION,
-        easing: EASING,
-        fill: 'forwards'
+    function openSection(id) {
+      var target = null;
+      sections.forEach(function (s) {
+        var isTarget = s.id === id;
+        s.classList.toggle('open', isTarget);
+        s.hidden = !isTarget;
+        if (isTarget) target = s;
       });
-      det._accAnim = anim;
-
-      var done = false;
-      function finish() {
-        if (done || det._accToken !== token) return;
-        done = true;
-        if (!opening) det.open = false;
-        anim.cancel();
-        body.style.overflow = '';
-        if (det._accAnim === anim) det._accAnim = null;
-      }
-      anim.onfinish = finish;
-      setTimeout(finish, DURATION + 200); // onfinishが来ない場合の保険
+      if (!target) return;
+      document.body.classList.add('profile-open'); // 背面のスクロールを止める
+      var body = target.querySelector('.profile-viewer-body');
+      if (body) body.scrollTop = 0; // 開いたら先頭から見せる
+      window.scrollTo(0, 0);
     }
 
-    // 見出しクリック：デフォルトの即時開閉を止めてアニメーションで開閉。
-    // 開く時は、開くアニメーションと同時にそのセクションの見出しが
-    // 画面上部へ来るようスムーズにスクロールし、開いた内容を先頭から見せる。
-    // 閉じる時（見出しクリック）はスクロールしない（従来どおり）。
-    document.querySelectorAll('.accordion > summary').forEach(function (sum) {
-      sum.addEventListener('click', function (e) {
-        e.preventDefault();
-        var det = sum.parentElement;
-        if (!det) return;
-        var headingOpen = (typeof det._accTarget === 'boolean') ? det._accTarget : det.open;
-        if (!headingOpen) {
-          animateAccordion(det, true);
-          scrollToSummaryOnOpen(det);
-        } else {
-          cancelScrollBack(); // 閉じる操作時は実行中の追従スクロールを止める
-          animateAccordion(det, false);
-        }
+    function closeSections() {
+      sections.forEach(function (s) {
+        s.classList.remove('open');
+        s.hidden = true;
+      });
+      document.body.classList.remove('profile-open');
+    }
+
+    document.querySelectorAll('.profile-menu-button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        openSection(btn.getAttribute('data-section'));
       });
     });
 
-    // 「✕ 閉じる」ボタン：アニメーションで閉じながら、
-    // そのセクションの見出し位置まで画面をスムーズにスクロールして戻す
-    // （閉じても見出しは文書上の位置が変わらないので、同じ長さ・同じイージングで
-    //   同時に動かしてもガタつかない）
-    document.querySelectorAll('.accordion-close').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var det = btn.closest('details');
-        if (det) { animateAccordion(det, false); scrollBackToSummary(det); }
-      });
+    document.querySelectorAll('.profile-back').forEach(function (btn) {
+      btn.addEventListener('click', closeSections);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && document.body.classList.contains('profile-open')) {
+        closeSections();
+      }
     });
   })();
 </script>
