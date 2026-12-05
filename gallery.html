@@ -162,6 +162,7 @@
     <button type="button" class="gallery-tab current" data-category="illust">イラスト</button>
     <button type="button" class="gallery-tab" data-category="template">テンプレート</button>
     <button type="button" class="gallery-tab" data-category="other">その他</button>
+    <button type="button" class="gallery-tab" data-category="gift">いただきもの</button>
   </div>
 
   <div class="gallery-grid" id="gallery-grid"></div>
@@ -192,25 +193,26 @@
      画像の追加はここ
      images/ にファイルを置いて、下の ITEMS に1行追加してください。
      category は "illust"（イラスト）／"template"（テンプレート）／
-     "other"（その他）のどれかを指定します。
+     "other"（その他）／"gift"（いただきもの）のどれかを指定します。
      複数枚を1アイテムにまとめたいときは、src の代わりに
      images: ["画像1", "画像2"] と書きます（拡大表示で前後に切り替わります）。
      ============================================================ */
   var ITEMS = [
-    { src: "images/ill-02.webp", caption: "", category: "illust" },
-    { src: "images/ill-03.webp", caption: "", category: "illust" },
-    { src: "images/ill-04.webp", caption: "", category: "illust" },
-    { src: "images/ill-05.webp", caption: "", category: "illust" },
-    { src: "images/ill-06.webp", caption: "", category: "illust" },
-    { src: "images/ill-07.webp", caption: "", category: "illust" },
-    { src: "images/ill-08.webp", caption: "", category: "illust" },
+    { src: "images/ill-02.webp", caption: "1000th anniversary", category: "illust" },
+    { src: "images/ill-03.webp", caption: "スイスイウェア", category: "illust" },
+    { src: "images/ill-04.webp", caption: "2000th anniversary", category: "illust" },
+    { src: "images/ill-05.webp", caption: "Whiteday2026", category: "illust" },
+    { src: "images/ill-06.webp", caption: "デフォルメ", category: "illust" },
+    { src: "images/ill-07.webp", caption: "クラブウェア", category: "illust" },
+    { src: "images/ill-08.webp", caption: "カウントダウン", category: "illust" },
     { src: "images/tpl-report-card.webp", caption: "REPORT CARD", category: "template" },
     { src: "images/tpl-valentine.webp", caption: "For my Valentine", category: "template" },
     { src: "images/tpl-neko.webp", caption: "猫になったあなた", category: "template" },
     { images: ["images/tpl-hand-in-hand-01.webp", "images/tpl-hand-in-hand-02.webp"], caption: "Hand in Hand", category: "template" },
     { src: "images/tpl-dialogue-sheet.webp", caption: "DIALOGUE SHEET", category: "template" },
     { src: "images/tpl-campanula.webp", caption: "称号", category: "other" },
-    { src: "images/oth-character-logo.webp", caption: "キャラクターロゴ", category: "other" }
+    { src: "images/oth-character-logo.webp", caption: "キャラクターロゴ", category: "other" },
+    { src: "images/gift-01.webp", caption: "🎀", category: "gift" }
     // 例：{ src: "images/example.webp", caption: "説明", category: "template" },
   ];
   /* ============================================================
