@@ -9,7 +9,7 @@
 <title>ギャラリー | JMデータベース</title>
 <!-- ?v= はキャッシュ対策：古い style.css がブラウザに残っていて
      レイアウトが崩れるのを防ぐため、CSSを更新したら数字を上げる -->
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <style>
 /* ============================================================
    ギャラリー必須スタイル（このページ内に直接記載）
@@ -45,7 +45,8 @@
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #8f8f8f;
+  /* 小さい文字の読みやすさのため、style.css の --muted と同じ一段濃いグレー */
+  color: #6f6f6f;
   cursor: pointer;
 }
 .gallery-tab[data-category="illust"] { flex-grow: 4; }

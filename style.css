@@ -17,13 +17,15 @@
 :root {
   /* 背景は真っ白ではなく、ほんの少し生成り寄りの温かみのある白。
      「透明感」の処理（試作5を本適用）：色は全体に一段淡くする。
-     文字色は真っ黒にせず少し薄く（--text: #3d3d3d）、
-     補足文字も淡く（--muted: #8f8f8f） */
+     文字色は真っ黒にせず少し薄く（--text: #3d3d3d）。
+     補足文字（--muted）は小さい文字の読みやすさを保つため、
+     淡くしすぎず一段濃い #6f6f6f に戻した
+     （ヘッダーの英字行だけは従来の淡いグレーを個別に維持する） */
   --bg: #fdfdfa;
   --surface: #fafafa;
   --surface-muted: #f2f2f2;
   --text: #3d3d3d;
-  --muted: #8f8f8f;
+  --muted: #6f6f6f;
   /* 罫線はさらに薄くして、区切りは線より余白と影で付ける */
   --border: #f0f0f0;
   /* 表の罫線用に、通常の枠線より一段薄いグレー */
@@ -162,6 +164,9 @@ img {
   color: var(--muted);
   margin: 0 0 5px;
 }
+/* ヘッダーの英字行だけは従来の淡いグレー（#8f8f8f）を維持する。
+   フッターの同名行は --muted に従い、一段濃いグレーになる */
+.site-header .site-subtitle { color: #8f8f8f; }
 /* 見出しの上に添える小さい英字ラベル（.site-subtitle と同じ様式）。
    文字色だけ差し色のドーンピンクにする */
 .section-label {
@@ -830,6 +835,29 @@ h4.sub-sub-title {
   color: var(--muted);
   font-size: 1.25rem;
   flex-shrink: 0;
+}
+
+/* ---------- 押せるカード類の押下フィードバック ----------
+   押した瞬間だけ、ほんの少し沈んで影が弱まる控えめな反応を付ける。
+   対象はリンクカード（アカウント）と案内カード（ホーム）。
+   プロフィールのメニューボタンとSSカードは各ページ側で同じ考え方で付ける */
+.link-card,
+.guide-card {
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.link-card:active,
+.guide-card:active {
+  transform: translateY(1px);
+  box-shadow:
+    0 1px 3px rgba(90, 70, 60, 0.04),
+    0 6px 18px rgba(90, 70, 60, 0.05);
+}
+/* 動きを減らす設定の端末では沈み込みをしない */
+@media (prefers-reduced-motion: reduce) {
+  .link-card,
+  .guide-card { transition: none; }
+  .link-card:active,
+  .guide-card:active { transform: none; }
 }
 
 /* ---------- トップへもどるボタン（全ページ共通・右下固定） ---------- */

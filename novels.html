@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>SS | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <style>
 /* ============================================================
 SS（画像投稿）専用スタイル
@@ -44,6 +44,28 @@ html, body, body * {
   padding: 10px 12px;
   margin-bottom: 10px;
   cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+/* カード右端の小さい矢印（押せる場所の手がかり）。
+   flex の末尾要素として置き、縦は中央にそろえる */
+.ss-card::after {
+  content: "›";
+  flex: 0 0 auto;
+  align-self: center;
+  color: var(--muted);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+/* 押した瞬間だけ、ほんの少し沈んで影が弱まる控えめな反応 */
+.ss-card:active {
+  transform: translateY(1px);
+  box-shadow:
+    0 1px 3px rgba(90, 70, 60, 0.04),
+    0 6px 18px rgba(90, 70, 60, 0.05);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-card { transition: none; }
+  .ss-card:active { transform: none; }
 }
 /* カバー画像（1ページ目）
    一覧が長くなりすぎないよう、サムネイルは小さめにして
