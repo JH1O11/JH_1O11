@@ -21,6 +21,8 @@
   --text: #1a1a1a;
   --muted: #6b6b6b;
   --border: #e3e3e3;
+  /* 表の罫線用に、通常の枠線より一段薄いグレー */
+  --border-light: #eeeeee;
   --accent: #111111;
   --accent-text: #ffffff;
   --radius: 12px;
@@ -56,6 +58,32 @@ body {
 }
 
 a { color: var(--accent); }
+
+/* ---------- ページを開いたときの控えめなフェードイン ----------
+   対象は本文側（ヘッダー・本文・フッター）だけ。
+   下部タブバーやトップへもどるボタンなどの固定要素には付けない。
+   fill-mode は backwards にする：both（forwards）だとアニメーション
+   終了後も main が重なり順の単位として残り、中の全画面表示
+   （プロフィールのセクションやSSビューア、z-index:1000）が
+   下部タブバー（z-index:950）より下に描画されてしまうため。
+   backwards なら終了後は通常の描画に戻り、全画面表示が正しく前面に出る */
+@keyframes page-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.site-header,
+main,
+footer {
+  animation: page-fade-in 0.4s ease backwards;
+}
+/* 動きを減らす設定の端末では無効化する */
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  main,
+  footer {
+    animation: none;
+  }
+}
 
 /* ---------- 小さい解説・補足文字は LINE Seed JP ----------
    本文・見出し・小見出しは Zen Maru Gothic のまま。
@@ -100,6 +128,24 @@ img {
   font-weight: 700;
   letter-spacing: 0.08em;
   margin: 0;
+}
+/* タイトルの上に添える小さい英字の1行（全ページ共通）。
+   小さい文字用の LINE Seed JP で、字間を広げて薄いグレーで控えめに */
+.site-subtitle {
+  font-family: var(--font-note);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--muted);
+  margin: 0 0 5px;
+}
+/* 見出しの上に添える小さい英字ラベル（.site-subtitle と同じ様式） */
+.section-label {
+  font-family: var(--font-note);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--muted);
+  margin: 0 0 6px;
 }
 /* ---------- 下部固定タブバー（全ページ共通） ---------- */
 .tab-bar {
@@ -373,6 +419,9 @@ footer {
   background-position: center;
   background-repeat: no-repeat;
   display: block;
+  /* 画像の輪郭に細い薄い枠線を付ける（白っぽい画像でも境界が分かるように）。
+     background-image の上に重ねるため、内側の影で表現する */
+  box-shadow: inset 0 0 0 1px #e5e5e5;
   -webkit-touch-callout: none;
   -webkit-user-drag: none;
   user-select: none;
@@ -541,8 +590,9 @@ footer {
 .profile-table th,
 .profile-table td {
   text-align: left;
-  padding: 9px 6px;
-  border-bottom: 1px solid var(--border);
+  /* 行にゆとりを持たせ、罫線は一段薄くして上品に見せる */
+  padding: 14px 8px;
+  border-bottom: 1px solid var(--border-light);
   font-size: 1rem;
   line-height: 1.8;
   vertical-align: top;
@@ -560,8 +610,8 @@ footer {
 @media (max-width: 560px) {
   .profile-table tr {
     display: block;
-    padding: 8px 0 10px;
-    border-bottom: 1px solid var(--border);
+    padding: 12px 0 14px;
+    border-bottom: 1px solid var(--border-light);
   }
   .profile-table tr:last-child { border-bottom: none; }
   .profile-table th,
@@ -590,8 +640,9 @@ footer {
 .compare-table th,
 .compare-table td {
   text-align: left;
-  padding: 9px 8px;
-  border-bottom: 1px solid var(--border);
+  /* 行にゆとりを持たせ、罫線は一段薄くして上品に見せる */
+  padding: 14px 10px;
+  border-bottom: 1px solid var(--border-light);
   font-size: 1rem;
   line-height: 1.8;
   vertical-align: top;
@@ -600,7 +651,7 @@ footer {
 .compare-table thead th {
   font-weight: 700;
   color: var(--text);
-  border-bottom: 2px solid var(--border);
+  border-bottom: 2px solid var(--border-light);
   padding-top: 2px;
 }
 .compare-table thead th.col-item { width: 22%; }
@@ -633,7 +684,7 @@ footer {
   .compare-table thead th.col-amelia { width: 38%; }
   .compare-table th,
   .compare-table td {
-    padding: 7px 5px;
+    padding: 11px 6px;
     font-size: 0.84rem;
     line-height: 1.7;
   }

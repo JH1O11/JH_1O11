@@ -9,7 +9,7 @@
 <title>ギャラリー | JMデータベース</title>
 <!-- ?v= はキャッシュ対策：古い style.css がブラウザに残っていて
      レイアウトが崩れるのを防ぐため、CSSを更新したら数字を上げる -->
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <style>
 /* ============================================================
    ギャラリー必須スタイル（このページ内に直接記載）
@@ -82,6 +82,9 @@
   background-position: center;
   background-repeat: no-repeat;
   display: block;
+  /* 画像の輪郭に細い薄い枠線を付ける（style.css 側と同値）。
+     background-image の上に重ねるため、内側の影で表現する */
+  box-shadow: inset 0 0 0 1px #e5e5e5;
   -webkit-touch-callout: none;
   -webkit-user-drag: none;
   user-select: none;
@@ -202,10 +205,12 @@
 <body>
 
 <header class="site-header">
+  <p class="site-subtitle">JACK × AMELIA DATABASE</p>
   <h1 class="site-title">JMデータベース</h1>
 </header>
 
 <main>
+  <p class="section-label">GALLERY</p>
   <h2 class="page-title">ギャラリー</h2>
 
   <!-- 分類タブ -->
