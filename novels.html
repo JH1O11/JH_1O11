@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>SS | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 <style>
 /* ============================================================
 SS（画像投稿）専用スタイル
@@ -45,6 +45,10 @@ html, body, body * {
   margin-bottom: 10px;
   cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
+  /* 一覧が描き直されるたびに、ふわっと出てくる
+     （キーフレーム rise-in は style.css 側の共通定義を使う。
+       時間差の animation-delay は描画側でカードごとに指定する） */
+  animation: rise-in 0.5s ease-out backwards;
 }
 /* カード右端の小さい矢印（押せる場所の手がかり）。
    flex の末尾要素として置き、縦は中央にそろえる */
@@ -64,7 +68,7 @@ html, body, body * {
     0 6px 18px rgba(90, 70, 60, 0.05);
 }
 @media (prefers-reduced-motion: reduce) {
-  .ss-card { transition: none; }
+  .ss-card { transition: none; animation: none; }
   .ss-card:active { transform: none; }
 }
 /* カバー画像（1ページ目）
@@ -522,12 +526,15 @@ SSデータここまで
     return Math.max(1, Math.ceil(sortedNovels.length / LIST_PAGE_SIZE));
   }
 
-  function createCard(entry, order) {
+  function createCard(entry, order, pos) {
     var novel = entry.novel;
     var i = entry.index;
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'ss-card';
+    /* 表示ページ内での並び順に時間差を付けてふわっと出す。
+       1つにつき0.05秒ずつ、上限0.4秒（9枚目以降はすべて0.4秒） */
+    btn.style.animationDelay = (Math.min(pos, 8) * 0.05) + 's';
 
     var cover = document.createElement('span');
     cover.className = 'ss-cover';
@@ -625,7 +632,7 @@ SSデータここまで
     itemsEl.innerHTML = '';
     var start = page * LIST_PAGE_SIZE;
     sortedNovels.slice(start, start + LIST_PAGE_SIZE).forEach(function (entry, j) {
-      itemsEl.appendChild(createCard(entry, start + j));
+      itemsEl.appendChild(createCard(entry, start + j, j));
     });
     renderPagination();
     if (scroll) {

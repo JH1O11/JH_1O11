@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>プロフィール | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 <style>
 /* ---------- プロフィール：項目一覧ボタン ---------- */
 .profile-menu {
@@ -43,8 +43,20 @@
     0 1px 3px rgba(90, 70, 60, 0.04),
     0 6px 18px rgba(90, 70, 60, 0.05);
 }
+/* 開いたとき、ボタンが少しずつ時間差でふわっと出てくる
+   （キーフレーム rise-in は style.css 側の共通定義を使う。
+     時間差は1つにつき0.05秒ずつ、6個目で0.25秒まで） */
+.profile-menu-button {
+  animation: rise-in 0.5s ease-out backwards;
+}
+.profile-menu-button:nth-child(2) { animation-delay: 0.05s; }
+.profile-menu-button:nth-child(3) { animation-delay: 0.1s; }
+.profile-menu-button:nth-child(4) { animation-delay: 0.15s; }
+.profile-menu-button:nth-child(5) { animation-delay: 0.2s; }
+.profile-menu-button:nth-child(6) { animation-delay: 0.25s; }
+.profile-menu-button:nth-child(n+7) { animation-delay: 0.3s; }
 @media (prefers-reduced-motion: reduce) {
-  .profile-menu-button { transition: none; }
+  .profile-menu-button { transition: none; animation: none; }
   .profile-menu-button:active { transform: none; }
 }
 .profile-menu-button::after {
@@ -96,6 +108,21 @@ body.profile-open { overflow: hidden; }
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding: 2px 2px 12px;
+}
+/* 全画面表示を開いたとき、中身がふわっと出てくる。
+   hidden が外れて表示に切り替わるタイミングでアニメーションが始まり、
+   閉じて開き直すたびに再生される。見出し→本文の順に少しずらす */
+.profile-section.open .profile-viewer-head {
+  animation: rise-in 0.5s ease-out backwards;
+}
+.profile-section.open .profile-viewer-body {
+  animation: rise-in 0.5s ease-out 0.05s backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-section.open .profile-viewer-head,
+  .profile-section.open .profile-viewer-body {
+    animation: none;
+  }
 }
 
 /* ---------- ふたりを例えるなら：リスト形式 ---------- */

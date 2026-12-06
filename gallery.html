@@ -9,7 +9,7 @@
 <title>ギャラリー | JMデータベース</title>
 <!-- ?v= はキャッシュ対策：古い style.css がブラウザに残っていて
      レイアウトが崩れるのを防ぐため、CSSを更新したら数字を上げる -->
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 <style>
 /* ============================================================
    ギャラリー必須スタイル（このページ内に直接記載）
@@ -74,6 +74,15 @@
   overflow: hidden;
   background: #fafafa;
   cursor: pointer;
+  /* 描き直されるたびに、ふわっと出てくる（style.css 側と同値）。
+     時間差の animation-delay は描画側でタイルごとに指定する */
+  animation: rise-in 0.5s ease-out backwards;
+}
+/* ふわっと浮き上がる表示のキーフレーム（style.css 側と同値。
+   このページは要のルールをページ内に複製して持つ方針のため、こちらにも置く） */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .gallery-grid .gallery-thumb {
   position: relative;
@@ -99,10 +108,11 @@
 .gallery-grid figure:active .gallery-thumb {
   transform: scale(1.03);
 }
-/* 動きを減らす設定の端末では拡大しない */
+/* 動きを減らす設定の端末では拡大しない・ふわっと表示もしない */
 @media (prefers-reduced-motion: reduce) {
   .gallery-grid figure:active .gallery-thumb { transform: none; }
   .gallery-grid .gallery-thumb { transition: none; }
+  .gallery-grid figure { animation: none; }
 }
 .gallery-grid figcaption {
   font-size: 0.95rem;
@@ -329,6 +339,9 @@
       emptyNote.hidden = currentList.length > 0;
       currentList.forEach(function (it, i) {
         var fig = document.createElement('figure');
+        /* 並び順に時間差を付けてふわっと出す。
+           1つにつき0.05秒ずつ、上限0.4秒（9個目以降はすべて0.4秒） */
+        fig.style.animationDelay = (Math.min(i, 8) * 0.05) + 's';
         // 保存対策：<img> は使わず、div の background-image で表示する
         var thumb = document.createElement('div');
         thumb.className = 'gallery-thumb';

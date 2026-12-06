@@ -83,27 +83,69 @@ body {
 a { color: var(--accent); }
 
 /* ---------- ページを開いたときの控えめなフェードイン ----------
-   対象は本文側（ヘッダー・本文・フッター）だけ。
+   対象はヘッダーとフッターだけ。
    下部タブバーやトップへもどるボタンなどの固定要素には付けない。
+   main 自体はフェードさせない：本文側の主なブロックは、下の
+   「ふわっと浮き上がる表示（rise-in）」で1つずつ出すため、
+   main ごとフェードさせると二重にアニメーションしてしまう。
    fill-mode は backwards にする：both（forwards）だとアニメーション
-   終了後も main が重なり順の単位として残り、中の全画面表示
-   （プロフィールのセクションやSSビューア、z-index:1000）が
-   下部タブバー（z-index:950）より下に描画されてしまうため。
-   backwards なら終了後は通常の描画に戻り、全画面表示が正しく前面に出る */
+   終了後も要素が重なり順の単位として残ってしまうため。
+   backwards なら終了後は通常の描画に戻る */
 @keyframes page-fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 .site-header,
-main,
 footer {
   animation: page-fade-in 0.4s ease backwards;
 }
 /* 動きを減らす設定の端末では無効化する */
 @media (prefers-reduced-motion: reduce) {
   .site-header,
-  main,
   footer {
+    animation: none;
+  }
+}
+
+/* ---------- 要素がふわっと浮き上がる表示（スタッガード） ----------
+   ページを開いたとき、本文側の主なブロック（カード類・リンクカード・
+   ギャラリーの画像タイルなど）が、少しずつ時間差でふわっと出てくる。
+   動きは「透明→不透明＋下から8px上がる」を0.5秒・ease-out で控えめに。
+   時間差は1つにつき0.05秒ずつで、上限を設けて後ろの要素が
+   遅れすぎないようにする（静的HTML分は nth-child で、
+   JSで描き直されるSSカード・ギャラリータイルは描画側で
+   animation-delay を直接指定する）。
+   fill-mode は backwards：遅延の間は from（透明）の状態で待たせ、
+   終了後は通常の描画に戻す（重なり順の単位として残さない）。
+   アニメーション中も要素はそのままタップできる。
+   固定要素（タブバー・トップへもどるボタン）には付けない。
+   プロフィールのメニューボタンとSSカードは各ページ側で同じ
+   rise-in を使う */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.card,
+.link-card,
+.guide-card,
+.gallery-grid figure {
+  animation: rise-in 0.5s ease-out backwards;
+}
+/* リンクカード（アカウント）は並び順に時間差を付ける。
+   nth-of-type は main 内の a 要素の並び順（＝リンクカードの並び順） */
+.link-card:nth-of-type(2) { animation-delay: 0.05s; }
+.link-card:nth-of-type(3) { animation-delay: 0.1s; }
+.link-card:nth-of-type(n+4) { animation-delay: 0.15s; }
+/* 案内カード（ホーム）も並び順に時間差を付ける */
+.guide-grid .guide-card:nth-child(2) { animation-delay: 0.05s; }
+.guide-grid .guide-card:nth-child(3) { animation-delay: 0.1s; }
+.guide-grid .guide-card:nth-child(n+4) { animation-delay: 0.15s; }
+/* 動きを減らす設定の端末では無効化する */
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .link-card,
+  .guide-card,
+  .gallery-grid figure {
     animation: none;
   }
 }
