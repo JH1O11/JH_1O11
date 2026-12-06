@@ -104,15 +104,6 @@ html, body, body * {
 .ss-card-meta {
   font-size: 0.95rem;
 }
-/* 一覧の通し番号（01〜11）。タイトルの上に小さく独立した行として置く。
-   フォント（LINE Seed JP）は style.css 側の小さい文字ルールで当たる */
-.ss-card-num {
-  display: block;
-  font-size: 0.8rem;
-  color: var(--muted);
-  letter-spacing: 0.12em;
-  line-height: 1.2;
-}
 .ss-card-pages {
   font-size: 0.9rem;
   color: var(--muted);
@@ -547,11 +538,6 @@ SSデータここまで
 
     var info = document.createElement('span');
     info.className = 'ss-card-info';
-    /* 並び順（日付の新しい順）の通し番号を、タイトルの上に独立した行として置く。
-       ページ分けで表示ページが変わっても、番号は全体の通し番号のまま */
-    var num = document.createElement('span');
-    num.className = 'ss-card-num';
-    num.textContent = ('0' + (order + 1)).slice(-2);
     var titleLine = document.createElement('span');
     titleLine.className = 'ss-card-title';
     var titleText = document.createElement('span');
@@ -570,7 +556,6 @@ SSデータここまで
     var pages = document.createElement('span');
     pages.className = 'ss-card-pages';
     pages.textContent = '全' + (novel.pages ? novel.pages.length : 0) + 'ページ';
-    info.appendChild(num);
     info.appendChild(titleLine);
     info.appendChild(meta);
     info.appendChild(pages);
