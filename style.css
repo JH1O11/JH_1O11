@@ -285,7 +285,7 @@ img {
 main {
   max-width: 720px;
   margin: 0 auto;
-  padding: 28px 24px 72px;
+  padding: 28px 24px 54px;
 }
 
 /* ページの見出し：少し細く・字間を広げて軽くし、左の線は細く、下の間隔を広げる */
@@ -295,7 +295,7 @@ main {
   letter-spacing: 0.1em;
   border-left: 4px solid var(--accent);
   padding-left: 14px;
-  margin: 0 0 28px;
+  margin: 0 0 20px;
   line-height: 1.6;
 }
 /* ページ内の見出し（左の線はページ見出しと揃えて4pxに。太さも見出しに合わせて軽くする） */
@@ -306,7 +306,7 @@ h3.section-title {
   letter-spacing: 0.08em;
   border-left: 4px solid var(--accent);
   padding-left: 10px;
-  margin: 36px 0 14px;
+  margin: 26px 0 10px;
   line-height: 1.5;
 }
 h2.section-title:first-child,
@@ -322,7 +322,7 @@ h3.section-title:first-child { margin-top: 0; }
     0 2px 6px rgba(90, 70, 60, 0.04),
     0 14px 38px rgba(90, 70, 60, 0.07);
   padding: 24px;
-  margin-bottom: 24px;
+  margin-bottom: 18px;
 }
 .card p { margin: 0 0 16px; line-height: 1.85; }
 .card p:first-child { margin-top: 0; }
@@ -341,7 +341,7 @@ h3.section-title:first-child { margin-top: 0; }
   flex-wrap: wrap;
   gap: 8px;
   padding: 0;
-  margin: 8px 0;
+  margin: 6px 0;
   list-style: none;
 }
 .tag-list li {
@@ -358,7 +358,7 @@ footer {
   color: var(--muted);
   font-size: 0.85rem;
   letter-spacing: 0.06em;
-  padding: 36px 16px 48px;
+  padding: 26px 16px 34px;
 }
 /* フッターの英字行の上に置く、小さなドーンピンクのハート（全ページ共通）。
    ハートのモチーフはフッターだけに絞って統一感を出す */
@@ -366,7 +366,7 @@ footer {
   display: block;
   width: 14px;
   height: 14px;
-  margin: 0 auto 10px;
+  margin: 0 auto 8px;
 }
 /* フッターでは英字行が最後の要素になるので、下マージンは付けない */
 footer .site-subtitle {
@@ -377,7 +377,7 @@ footer .site-subtitle {
 .guide-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 10px;
   margin-top: 4px;
 }
 @media (max-width: 480px) {
@@ -394,7 +394,7 @@ footer .site-subtitle {
   box-shadow:
     0 2px 6px rgba(90, 70, 60, 0.04),
     0 14px 38px rgba(90, 70, 60, 0.07);
-  padding: 18px;
+  padding: 14px 18px;
   min-height: 44px;
 }
 .guide-card .guide-name {
@@ -468,7 +468,7 @@ footer .site-subtitle {
   background: var(--surface-muted);
   border-radius: 10px;
   padding: 4px;
-  margin-bottom: 18px;
+  margin-bottom: 13px;
   position: sticky;
   top: 8px;
   z-index: 500;
@@ -496,7 +496,7 @@ footer .site-subtitle {
 .gallery-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  gap: 10px;
 }
 @media (min-width: 640px) {
   .gallery-grid { grid-template-columns: repeat(3, 1fr); }
@@ -538,7 +538,7 @@ footer .site-subtitle {
 }
 .gallery-grid figcaption {
   font-size: 0.95rem;
-  padding: 8px 10px;
+  padding: 6px 10px;
   color: var(--text);
   line-height: 1.5;
 }
@@ -607,8 +607,8 @@ footer .site-subtitle {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  padding: 16px 40px 16px 18px;
-  margin-bottom: 12px;
+  padding: 12px 40px 12px 18px;
+  margin-bottom: 10px;
   cursor: pointer;
   width: 100%;
   text-align: left;
@@ -661,7 +661,7 @@ footer .site-subtitle {
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 /* ---------- プロフィール ---------- */
@@ -669,7 +669,7 @@ footer .site-subtitle {
 .profile-tabs {
   display: flex;
   gap: 8px;
-  margin-bottom: 18px;
+  margin-bottom: 13px;
 }
 .profile-tab {
   flex: 1;
@@ -700,7 +700,7 @@ footer .site-subtitle {
 .profile-table td {
   text-align: left;
   /* 行にゆとりを持たせ、罫線は一段薄くして上品に見せる */
-  padding: 14px 8px;
+  padding: 10px 8px;
   border-bottom: 1px solid var(--border-light);
   font-size: 1rem;
   line-height: 1.8;
@@ -719,7 +719,7 @@ footer .site-subtitle {
 @media (max-width: 560px) {
   .profile-table tr {
     display: block;
-    padding: 12px 0 14px;
+    padding: 9px 0 10px;
     border-bottom: 1px solid var(--border-light);
   }
   .profile-table tr:last-child { border-bottom: none; }
@@ -750,7 +750,7 @@ footer .site-subtitle {
 .compare-table td {
   text-align: left;
   /* 行にゆとりを持たせ、罫線は一段薄くして上品に見せる */
-  padding: 14px 10px;
+  padding: 10px 10px;
   border-bottom: 1px solid var(--border-light);
   font-size: 1rem;
   line-height: 1.8;
@@ -793,7 +793,7 @@ footer .site-subtitle {
   .compare-table thead th.col-amelia { width: 38%; }
   .compare-table th,
   .compare-table td {
-    padding: 11px 6px;
+    padding: 8px 6px;
     font-size: 0.84rem;
     line-height: 1.7;
   }
@@ -806,18 +806,18 @@ h3.sub-title {
   font-size: 1.05rem;
   border-left: 4px solid var(--accent);
   padding-left: 8px;
-  margin: 26px 0 8px;
+  margin: 19px 0 6px;
 }
-h3.sub-title:first-of-type { margin-top: 14px; }
+h3.sub-title:first-of-type { margin-top: 10px; }
 h4.sub-sub-title {
   font-size: 1rem;
   color: var(--muted);
-  margin: 16px 0 4px;
+  margin: 12px 0 3px;
 }
 .group-label {
   font-size: 0.95rem;
   color: var(--muted);
-  margin: 10px 0 2px;
+  margin: 8px 0 2px;
 }
 .swatch {
   display: inline-block;
@@ -843,8 +843,8 @@ h4.sub-sub-title {
   height: 100%;
   background: var(--accent);
 }
-.check-list { padding-left: 1.2em; margin: 8px 0; }
-.check-list li { margin: 4px 0; }
+.check-list { padding-left: 1.2em; margin: 6px 0; }
+.check-list li { margin: 3px 0; }
 .pair-table td.pair-head {
   color: var(--muted);
   font-size: 0.95rem;
@@ -865,9 +865,9 @@ h4.sub-sub-title {
   box-shadow:
     0 2px 6px rgba(90, 70, 60, 0.04),
     0 14px 38px rgba(90, 70, 60, 0.07);
-  padding: 16px 18px;
+  padding: 12px 18px;
   min-height: 56px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .link-card .link-name { font-weight: 700; font-size: 1.02rem; }
 .link-card .link-note { color: var(--muted); font-size: 0.88rem; margin-left: 6px; }
