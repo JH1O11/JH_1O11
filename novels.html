@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>SS | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <style>
 /* ============================================================
 SS（画像投稿）専用スタイル
@@ -73,6 +73,14 @@ html, body, body * {
 .ss-card-title .badge { margin-left: 8px; }
 .ss-card-meta {
   font-size: 0.95rem;
+}
+/* 一覧の通し番号（01〜11）。メタ情報の先頭に薄く小さく添える。
+   フォント（LINE Seed JP）は style.css 側の小さい文字ルールで当たる */
+.ss-card-num {
+  font-size: 0.85rem;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  margin-right: 8px;
 }
 .ss-card-pages {
   font-size: 0.9rem;
@@ -492,7 +500,7 @@ SSデータここまで
     return Math.max(1, Math.ceil(sortedNovels.length / LIST_PAGE_SIZE));
   }
 
-  function createCard(entry) {
+  function createCard(entry, order) {
     var novel = entry.novel;
     var i = entry.index;
     var btn = document.createElement('button');
@@ -522,7 +530,14 @@ SSデータここまで
     }
     var meta = document.createElement('span');
     meta.className = 'ss-card-meta';
-    meta.textContent = novel.series ? ('シリーズ：' + novel.series) : (novel.date ? novel.date : '');
+    /* 並び順（日付の新しい順）の通し番号を先頭に添える。
+       ページ分けで表示ページが変わっても、番号は全体の通し番号のまま */
+    var num = document.createElement('span');
+    num.className = 'ss-card-num';
+    num.textContent = ('0' + (order + 1)).slice(-2);
+    meta.appendChild(num);
+    meta.appendChild(document.createTextNode(
+      novel.series ? ('シリーズ：' + novel.series) : (novel.date ? novel.date : '')));
     var pages = document.createElement('span');
     pages.className = 'ss-card-pages';
     pages.textContent = '全' + (novel.pages ? novel.pages.length : 0) + 'ページ';
@@ -587,8 +602,8 @@ SSデータここまで
     currentListPage = page;
     itemsEl.innerHTML = '';
     var start = page * LIST_PAGE_SIZE;
-    sortedNovels.slice(start, start + LIST_PAGE_SIZE).forEach(function (entry) {
-      itemsEl.appendChild(createCard(entry));
+    sortedNovels.slice(start, start + LIST_PAGE_SIZE).forEach(function (entry, j) {
+      itemsEl.appendChild(createCard(entry, start + j));
     });
     renderPagination();
     if (scroll) {
@@ -701,7 +716,10 @@ SSデータここまで
 })();
 </script>
 
-<footer>@i_and_xi</footer>
+<footer>
+  <p class="site-subtitle">JACK × AMELIA DATABASE</p>
+  @i_and_xi
+</footer>
 
 
 <nav class="tab-bar" aria-label="メインナビゲーション">

@@ -9,7 +9,7 @@
 <title>ギャラリー | JMデータベース</title>
 <!-- ?v= はキャッシュ対策：古い style.css がブラウザに残っていて
      レイアウトが崩れるのを防ぐため、CSSを更新したら数字を上げる -->
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <style>
 /* ============================================================
    ギャラリー必須スタイル（このページ内に直接記載）
@@ -29,7 +29,7 @@
   position: sticky;
   top: 8px;
   z-index: 500;
-  box-shadow: 0 0 0 6px #ffffff, 0 10px 14px -6px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 0 0 6px #fdfdfa, 0 10px 14px -6px rgba(0, 0, 0, 0.18);
 }
 .gallery-tab {
   flex: 1 1 0;
@@ -68,7 +68,7 @@
 }
 .gallery-grid figure {
   margin: 0;
-  border: 1px solid #e3e3e3;
+  border: 1px solid #eaeaea;
   border-radius: 12px;
   overflow: hidden;
   background: #fafafa;
@@ -85,10 +85,23 @@
   /* 画像の輪郭に細い薄い枠線を付ける（style.css 側と同値）。
      background-image の上に重ねるため、内側の影で表現する */
   box-shadow: inset 0 0 0 1px #e5e5e5;
+  /* タップ時の拡大をなめらかにする（style.css 側と同値） */
+  transition: transform 0.2s ease;
   -webkit-touch-callout: none;
   -webkit-user-drag: none;
   user-select: none;
   -webkit-user-select: none;
+}
+/* グリッド画像をタップした瞬間だけ、ほんの少し拡大する（style.css 側と同値）。
+   親の figure が overflow: hidden なので、はみ出しはタイル内で収まる。
+   ライトボックス内の画像には付けない */
+.gallery-grid figure:active .gallery-thumb {
+  transform: scale(1.03);
+}
+/* 動きを減らす設定の端末では拡大しない */
+@media (prefers-reduced-motion: reduce) {
+  .gallery-grid figure:active .gallery-thumb { transform: none; }
+  .gallery-grid .gallery-thumb { transition: none; }
 }
 .gallery-grid figcaption {
   font-size: 0.95rem;
@@ -423,7 +436,10 @@
   })();
 </script>
 
-<footer>@i_and_xi</footer>
+<footer>
+  <p class="site-subtitle">JACK × AMELIA DATABASE</p>
+  @i_and_xi
+</footer>
 
 
 <nav class="tab-bar" aria-label="メインナビゲーション">

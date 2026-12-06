@@ -15,12 +15,15 @@
 @import url('https://cdn.jsdelivr.net/npm/@fontsource/line-seed-jp@5.2.1/700.css');
 
 :root {
-  --bg: #ffffff;
+  /* 背景は真っ白ではなく、ほんの少し生成り寄りの温かみのある白。
+     文字色は真っ黒ではなく少し柔らかい黒（--text: #1a1a1a） */
+  --bg: #fdfdfa;
   --surface: #fafafa;
   --surface-muted: #f2f2f2;
   --text: #1a1a1a;
   --muted: #6b6b6b;
-  --border: #e3e3e3;
+  /* 罫線は一段薄くして、区切りは線より余白で付ける（試作2のルール） */
+  --border: #eaeaea;
   /* 表の罫線用に、通常の枠線より一段薄いグレー */
   --border-light: #eeeeee;
   --accent: #111111;
@@ -100,6 +103,7 @@ footer {
 .group-label,
 .pair-table td.pair-head,
 .ss-card-meta,
+.ss-card-num,
 .ss-card-pages,
 .link-card .link-note,
 #viewer-meta,
@@ -118,15 +122,16 @@ img {
 }
 
 /* ---------- ヘッダー ---------- */
+/* 上下の余白を広げて呼吸を持たせる（試作2のルール） */
 .site-header {
-  padding: 22px 16px 14px;
+  padding: 44px 16px 30px;
   text-align: center;
 }
 .site-title {
   font-family: "Monomaniac One", "Zen Maru Gothic", sans-serif;
-  font-size: 1.45rem;
+  font-size: 1.5rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
   margin: 0;
 }
 /* タイトルの上に添える小さい英字の1行（全ページ共通）。
@@ -208,27 +213,29 @@ img {
 }
 
 /* ---------- 本体 ---------- */
+/* 左右・上下の余白を広めに取る（試作2のルール） */
 main {
   max-width: 720px;
   margin: 0 auto;
-  padding: 28px 20px 56px;
+  padding: 40px 24px 72px;
 }
 
-/* ページの見出し */
+/* ページの見出し：字間を少し入れ、左の線は細く、下の間隔を広げる */
 .page-title {
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  border-left: 5px solid var(--accent);
-  padding-left: 12px;
-  margin: 0 0 8px;
-  line-height: 1.5;
+  letter-spacing: 0.06em;
+  border-left: 4px solid var(--accent);
+  padding-left: 14px;
+  margin: 0 0 28px;
+  line-height: 1.6;
 }
-/* ページ内の見出し */
+/* ページ内の見出し（左の線はページ見出しと揃えて4pxに） */
 h2.section-title,
 h3.section-title {
   font-size: 1.12rem;
   font-weight: 700;
-  border-left: 5px solid var(--accent);
+  border-left: 4px solid var(--accent);
   padding-left: 10px;
   margin: 36px 0 14px;
   line-height: 1.5;
@@ -236,14 +243,15 @@ h3.section-title {
 h2.section-title:first-child,
 h3.section-title:first-child { margin-top: 0; }
 
+/* カード：内側の余白を広げ、段落間もゆったり取る（試作2のルール） */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 20px;
-  margin-bottom: 16px;
+  padding: 30px 28px;
+  margin-bottom: 24px;
 }
-.card p { margin: 6px 0; }
+.card p { margin: 0 0 18px; line-height: 1.95; }
 .card p:first-child { margin-top: 0; }
 .card p:last-child { margin-bottom: 0; }
 
@@ -270,12 +278,14 @@ h3.section-title:first-child { margin-top: 0; }
   font-size: 0.95rem;
 }
 
+/* フッター：上下の余白を広げ、線より余白で区切る（試作2のルール） */
 footer {
   border-top: 1px solid var(--border);
   text-align: center;
   color: var(--muted);
-  font-size: 0.9rem;
-  padding: 24px 16px 36px;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  padding: 36px 16px 48px;
 }
 
 /* ---------- ホーム：各ページへの案内カード ---------- */
@@ -422,10 +432,23 @@ footer {
   /* 画像の輪郭に細い薄い枠線を付ける（白っぽい画像でも境界が分かるように）。
      background-image の上に重ねるため、内側の影で表現する */
   box-shadow: inset 0 0 0 1px #e5e5e5;
+  /* タップ時の拡大をなめらかにする */
+  transition: transform 0.2s ease;
   -webkit-touch-callout: none;
   -webkit-user-drag: none;
   user-select: none;
   -webkit-user-select: none;
+}
+/* グリッド画像をタップした瞬間だけ、ほんの少し拡大して押した感を出す。
+   親の figure が overflow: hidden なので、はみ出しはタイル内で収まる。
+   ライトボックス内の画像には付けない */
+.gallery-grid figure:active .gallery-thumb {
+  transform: scale(1.03);
+}
+/* 動きを減らす設定の端末では拡大しない */
+@media (prefers-reduced-motion: reduce) {
+  .gallery-grid figure:active .gallery-thumb { transform: none; }
+  .gallery-grid .gallery-thumb { transition: none; }
 }
 .gallery-grid figcaption {
   font-size: 0.95rem;
@@ -778,7 +801,8 @@ h4.sub-sub-title {
   padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.92);
+  /* 背景の温かみのある白（--bg）に合わせた半透明 */
+  background: rgba(253, 253, 250, 0.92);
   color: var(--muted);
   cursor: pointer;
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.10);
