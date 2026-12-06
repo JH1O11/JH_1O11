@@ -204,6 +204,13 @@ img {
   letter-spacing: 0.22em;
   margin: 0;
 }
+/* タイトルの両脇のハート（フッターと同じ淡いピンク） */
+.title-heart {
+  width: 0.72em;
+  height: 0.72em;
+  vertical-align: -0.04em;
+  margin: 0 0.3em;
+}
 /* フッターに添える小さい英字の1行（全ページ共通）。
    小さい文字用の LINE Seed JP で、字間を広げてグレーで控えめに */
 .site-subtitle {
