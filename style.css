@@ -186,7 +186,7 @@ img {
 /* ---------- ヘッダー ---------- */
 /* 上下の余白を広げて呼吸を持たせる（試作2のルール） */
 .site-header {
-  padding: 44px 16px 30px;
+  padding: 28px 16px 24px;
   text-align: center;
 }
 .site-title {
@@ -285,7 +285,7 @@ img {
 main {
   max-width: 720px;
   margin: 0 auto;
-  padding: 40px 24px 72px;
+  padding: 28px 24px 72px;
 }
 
 /* ページの見出し：少し細く・字間を広げて軽くし、左の線は細く、下の間隔を広げる */
@@ -321,10 +321,10 @@ h3.section-title:first-child { margin-top: 0; }
   box-shadow:
     0 2px 6px rgba(90, 70, 60, 0.04),
     0 14px 38px rgba(90, 70, 60, 0.07);
-  padding: 30px 28px;
+  padding: 24px;
   margin-bottom: 24px;
 }
-.card p { margin: 0 0 18px; line-height: 1.95; }
+.card p { margin: 0 0 16px; line-height: 1.85; }
 .card p:first-child { margin-top: 0; }
 .card p:last-child { margin-bottom: 0; }
 
@@ -367,6 +367,10 @@ footer {
   width: 14px;
   height: 14px;
   margin: 0 auto 10px;
+}
+/* フッターでは英字行が最後の要素になるので、下マージンは付けない */
+footer .site-subtitle {
+  margin-bottom: 0;
 }
 
 /* ---------- ホーム：各ページへの案内カード ---------- */
