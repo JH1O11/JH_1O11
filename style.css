@@ -28,6 +28,11 @@
   --border-light: #eeeeee;
   --accent: #111111;
   --accent-text: #ffffff;
+  /* 差し色のドーンピンク（くすんだピンクベージュ系）。
+     使うのは小さい場所だけ：見出しの英字ラベル、選択中タブのピル、
+     フッターのハート。白＋黒の印象は変えない */
+  --dawn-pink: #d99f97;
+  --dawn-pink-bg: #f7e8e4;
   --radius: 12px;
   /* プロフィール比較用のテーマカラー
      ジャック＝月を思わせるゴールド系、アメリア＝ハートを思わせるボルドー系 */
@@ -143,13 +148,14 @@ img {
   color: var(--muted);
   margin: 0 0 5px;
 }
-/* 見出しの上に添える小さい英字ラベル（.site-subtitle と同じ様式） */
+/* 見出しの上に添える小さい英字ラベル（.site-subtitle と同じ様式）。
+   文字色だけ差し色のドーンピンクにする */
 .section-label {
   font-family: var(--font-note);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.3em;
-  color: var(--muted);
+  color: var(--dawn-pink);
   margin: 0 0 6px;
 }
 /* ---------- 下部固定タブバー（全ページ共通） ---------- */
@@ -204,7 +210,8 @@ img {
   content: "";
   position: absolute;
   inset: 5px 3px;
-  background: #e9e9e9;
+  /* ピル背景はごく薄いドーンピンクにする（文字色は濃い色のまま） */
+  background: var(--dawn-pink-bg);
   border-radius: 999px;
 }
 .tab-bar a.current svg,
@@ -286,6 +293,14 @@ footer {
   font-size: 0.85rem;
   letter-spacing: 0.06em;
   padding: 36px 16px 48px;
+}
+/* フッターの英字行の上に置く、小さなドーンピンクのハート（全ページ共通）。
+   ハートのモチーフはフッターだけに絞って統一感を出す */
+.footer-heart {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 0 auto 10px;
 }
 
 /* ---------- ホーム：各ページへの案内カード ---------- */
