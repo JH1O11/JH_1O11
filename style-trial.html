@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<!-- 検索避け：検索エンジンに登録しない -->
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<title>ホーム | JMデータベース</title>
+<!-- ============================================================
+     デザイン試作ページ（ツイステ公式サイト風ダーク×ゴールド×明朝）
+     既存の style.css は使わず、このファイル専用のスタイルで完結させる。
+     内容・構成は index.html と同じ（合言葉ゲートは試作では省略）。
+     ============================================================ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Shippori+Mincho:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050505;
+    --bg-soft: #0a0a0a;
+    --surface: #0d0c0a;
+    --text: #f3ecdc;
+    --cream: #efe6cf;
+    --muted: #b8ab8d;
+    --gold: #c9a86a;
+    --gold-dim: #8f7748;
+    --gold-faint: rgba(201, 168, 106, 0.45);
+    --radius: 4px;
+    --font-serif-en: "Cinzel", "Shippori Mincho", serif;
+    --font-serif-jp: "Shippori Mincho", "Hiragino Mincho ProN",
+      "Yu Mincho", "YuMincho", serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { font-size: 15px; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(ellipse 120% 55% at 50% -5%, #171410 0%, var(--bg) 60%)
+      no-repeat,
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-serif-jp);
+    font-size: 15px;
+    line-height: 2;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+
+  a { color: var(--gold); }
+
+  /* ---------- ヘッダー ---------- */
+  .site-header {
+    padding: 40px 16px 10px;
+    text-align: center;
+  }
+  .site-title-en {
+    font-family: var(--font-serif-en);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.55em;
+    text-indent: 0.55em; /* 字間ぶんの見た目センタリング */
+    color: var(--gold);
+    margin: 0 0 10px;
+  }
+  .site-title {
+    font-family: var(--font-serif-jp);
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: 0.32em;
+    text-indent: 0.32em;
+    color: var(--cream);
+    margin: 0;
+    line-height: 1.5;
+  }
+  .header-ornament {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 320px;
+    margin: 18px auto 0;
+    color: var(--gold);
+  }
+  .header-ornament::before,
+  .header-ornament::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--gold-faint);
+  }
+  .header-ornament span { font-size: 0.6rem; line-height: 1; }
+
+  /* ---------- 本体 ---------- */
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 30px 20px 48px;
+  }
+
+  /* セクション見出し：金の楕円枠バッジ
+     外側の金実線＋内側の金ドットの二重枠で公式サイト風に */
+  .page-title-wrap {
+    text-align: center;
+    margin: 6px 0 34px;
+  }
+  .page-title {
+    display: inline-block;
+    font-family: var(--font-serif-jp);
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-indent: 0.28em;
+    color: var(--cream);
+    background: #000;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    padding: 20px 46px;
+    margin: 0;
+    position: relative;
+    line-height: 1.6;
+  }
+  .page-title::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px dotted var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--gold-dim);
+    border-radius: var(--radius);
+    padding: 26px 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6),
+      inset 0 0 24px rgba(201, 168, 106, 0.05);
+  }
+  .card p { margin: 8px 0; }
+  .card p:first-child { margin-top: 0; }
+  .card p:last-child { margin-bottom: 0; }
+
+  /* 金のドット線の区切り */
+  .gold-divider {
+    border: none;
+    border-top: 2px dotted var(--gold-faint);
+    margin: 34px auto 0;
+    max-width: 420px;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-family: var(--font-serif-en);
+    font-size: 0.88rem;
+    letter-spacing: 0.22em;
+    padding: 6px 16px 30px;
+  }
+
+  /* ---------- 下部固定タブバー ---------- */
+  .tab-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950;
+    background: rgba(5, 5, 5, 0.97);
+    border-top: 1px solid var(--gold);
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.55);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  /* 金の上線の上に、もう一本ドット線を重ねて二重線っぽく */
+  .tab-bar::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 0;
+    right: 0;
+    border-top: 1px dotted var(--gold-faint);
+  }
+  .tab-bar-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+  }
+  .tab-bar a {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 58px;
+    padding: 8px 1px 9px;
+    text-decoration: none;
+    color: var(--muted);
+    font-family: var(--font-serif-jp);
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.3;
+    position: relative;
+  }
+  .tab-bar a span { white-space: nowrap; }
+  .tab-bar a svg {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+  }
+  .tab-bar a.current {
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .tab-bar a.current::after {
+    content: "";
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    bottom: 4px;
+    border-bottom: 1px solid var(--gold);
+  }
+
+  /* ---------- トップへもどるボタン ---------- */
+  #to-top {
+    position: fixed;
+    right: 12px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    z-index: 900;
+    font-family: var(--font-serif-jp);
+    font-size: 0.8rem;
+    min-height: 40px;
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--gold-dim);
+    background: rgba(5, 5, 5, 0.92);
+    color: var(--gold);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  }
+  #to-top::before { content: "↑ "; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <p class="site-title-en">JM DATABASE</p>
+  <h1 class="site-title">JMデータベース</h1>
+  <div class="header-ornament" aria-hidden="true"><span>◆</span></div>
+</header>
+
+<main>
+  <div class="page-title-wrap">
+    <h2 class="page-title">このサイトについて</h2>
+  </div>
+
+  <div class="card">
+    <p>当サイトは、ふたりについての情報やメディア、SSなどの記録置き場です。</p>
+    <p>ほぼほぼ自分用なので、のんびり更新していきます。よかったらゆっくり見ていってください。</p>
+  </div>
+
+  <hr class="gold-divider">
+</main>
+
+<footer>@i_and_xi</footer>
+
+
+<nav class="tab-bar" aria-label="メインナビゲーション">
+  <div class="tab-bar-inner">
+    <a href="index.html" class="current" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>ホーム</span></a>
+    <a href="profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>プロフィール</span></a>
+    <a href="novels.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>SS</span></a>
+    <a href="gallery.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>ギャラリー</span></a>
+    <a href="links.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>アカウント</span></a>
+  </div>
+</nav>
+
+<button type="button" id="to-top">トップへもどる</button>
+<script>
+  // ズーム・拡大の抑止：ピンチ等のジェスチャとCtrl+ホイール拡大を防ぐ
+  // （viewport の user-scalable=no と併用。ブラウザ仕様上、完全な禁止はできない範囲あり）
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('gesturechange', function (e) { e.preventDefault(); });
+  document.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+  // トップへもどるボタン
+  document.getElementById('to-top').addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
