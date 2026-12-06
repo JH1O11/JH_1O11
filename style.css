@@ -16,23 +16,25 @@
 
 :root {
   /* 背景は真っ白ではなく、ほんの少し生成り寄りの温かみのある白。
-     文字色は真っ黒ではなく少し柔らかい黒（--text: #1a1a1a） */
+     「透明感」の処理（試作5を本適用）：色は全体に一段淡くする。
+     文字色は真っ黒にせず少し薄く（--text: #3d3d3d）、
+     補足文字も淡く（--muted: #8f8f8f） */
   --bg: #fdfdfa;
   --surface: #fafafa;
   --surface-muted: #f2f2f2;
-  --text: #1a1a1a;
-  --muted: #6b6b6b;
-  /* 罫線は一段薄くして、区切りは線より余白で付ける（試作2のルール） */
-  --border: #eaeaea;
+  --text: #3d3d3d;
+  --muted: #8f8f8f;
+  /* 罫線はさらに薄くして、区切りは線より余白と影で付ける */
+  --border: #f0f0f0;
   /* 表の罫線用に、通常の枠線より一段薄いグレー */
-  --border-light: #eeeeee;
+  --border-light: #f4f4f4;
   --accent: #111111;
   --accent-text: #ffffff;
-  /* 差し色のドーンピンク（くすんだピンクベージュ系）。
+  /* 差し色のドーンピンク（くすんだピンクベージュ系）を淡く落とした色。
      使うのは小さい場所だけ：見出しの英字ラベル、選択中タブのピル、
      フッターのハート。白＋黒の印象は変えない */
-  --dawn-pink: #d99f97;
-  --dawn-pink-bg: #f7e8e4;
+  --dawn-pink: #e3b3ab;
+  --dawn-pink-bg: #faefec;
   --radius: 12px;
   /* プロフィール比較用のテーマカラー
      ジャック＝月を思わせるゴールド系、アメリア＝ハートを思わせるボルドー系 */
@@ -53,7 +55,18 @@ html { font-size: 15px; }
 
 body {
   margin: 0;
-  background: var(--bg);
+  /* ページ上部だけ、白〜淡いピンクのごく薄いグラデーションを敷く。
+     下に行くほど背景色（#fdfdfa）に溶けて消える（試作5の値をそのまま使用）。
+     全画面表示（プロフィールのセクション・SSビューア等）は各要素側で
+     background: var(--bg) を指定しているため、この中にはグラデーションは入らない */
+  background-color: var(--bg);
+  background-image: linear-gradient(
+    180deg,
+    rgba(227, 179, 171, 0.20) 0,
+    rgba(227, 179, 171, 0.08) 180px,
+    rgba(253, 253, 250, 0) 460px
+  );
+  background-repeat: no-repeat;
   color: var(--text);
   font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans",
     "Noto Sans JP", sans-serif;
@@ -135,8 +148,9 @@ img {
 .site-title {
   font-family: "Monomaniac One", "Zen Maru Gothic", sans-serif;
   font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  /* 見出しは少し細く・字間を広げて軽くする（試作5の値） */
+  font-weight: 400;
+  letter-spacing: 0.22em;
   margin: 0;
 }
 /* タイトルの上に添える小さい英字の1行（全ページ共通）。
@@ -165,11 +179,14 @@ img {
   right: 0;
   bottom: 0;
   z-index: 950;
-  background: var(--surface);
-  /* 硬さを取るため、上の角を丸くし、境界線は薄い影に置き換える。
+  /* すりガラス：半透明の白＋背後をぼかす（試作5の値をそのまま使用）。
+     硬さを取るため、上の角を丸くし、境界線は薄い影に置き換える。
      バーの形（幅いっぱい・高さ・セーフエリア対応）は変えない */
+  background: rgba(253, 253, 250, 0.68);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
   border-radius: 16px 16px 0 0;
-  box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.04), 0 -6px 18px rgba(0, 0, 0, 0.07);
+  box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.03), 0 -6px 18px rgba(0, 0, 0, 0.05);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .tab-bar-inner {
@@ -227,21 +244,22 @@ main {
   padding: 40px 24px 72px;
 }
 
-/* ページの見出し：字間を少し入れ、左の線は細く、下の間隔を広げる */
+/* ページの見出し：少し細く・字間を広げて軽くし、左の線は細く、下の間隔を広げる */
 .page-title {
   font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   border-left: 4px solid var(--accent);
   padding-left: 14px;
   margin: 0 0 28px;
   line-height: 1.6;
 }
-/* ページ内の見出し（左の線はページ見出しと揃えて4pxに） */
+/* ページ内の見出し（左の線はページ見出しと揃えて4pxに。太さも見出しに合わせて軽くする） */
 h2.section-title,
 h3.section-title {
   font-size: 1.12rem;
-  font-weight: 700;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   border-left: 4px solid var(--accent);
   padding-left: 10px;
   margin: 36px 0 14px;
@@ -250,11 +268,15 @@ h3.section-title {
 h2.section-title:first-child,
 h3.section-title:first-child { margin-top: 0; }
 
-/* カード：内側の余白を広げ、段落間もゆったり取る（試作2のルール） */
+/* カード：内側の余白を広げ、段落間もゆったり取る（試作2のルール）。
+   境界の線は無くし、ふんわりした薄い影だけで浮かせる（試作5の値をそのまま使用） */
 .card {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.85);
+  border: none;
   border-radius: var(--radius);
+  box-shadow:
+    0 2px 6px rgba(90, 70, 60, 0.04),
+    0 14px 38px rgba(90, 70, 60, 0.07);
   padding: 30px 28px;
   margin-bottom: 24px;
 }
@@ -317,9 +339,13 @@ footer {
   display: block;
   text-decoration: none;
   color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  /* カードと同じく、境界は線でなく柔らかい影で浮かせる */
+  background: rgba(255, 255, 255, 0.85);
+  border: none;
   border-radius: var(--radius);
+  box-shadow:
+    0 2px 6px rgba(90, 70, 60, 0.04),
+    0 14px 38px rgba(90, 70, 60, 0.07);
   padding: 18px;
   min-height: 44px;
 }
@@ -787,9 +813,13 @@ h4.sub-sub-title {
   gap: 12px;
   text-decoration: none;
   color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  /* カードと同じく、境界は線でなく柔らかい影で浮かせる */
+  background: rgba(255, 255, 255, 0.85);
+  border: none;
   border-radius: var(--radius);
+  box-shadow:
+    0 2px 6px rgba(90, 70, 60, 0.04),
+    0 14px 38px rgba(90, 70, 60, 0.07);
   padding: 16px 18px;
   min-height: 56px;
   margin-bottom: 12px;
@@ -815,12 +845,14 @@ h4.sub-sub-title {
   min-height: 40px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid var(--border);
-  /* 背景の温かみのある白（--bg）に合わせた半透明 */
-  background: rgba(253, 253, 250, 0.92);
+  /* タブバーと同じくすりガラスにする（試作5の値をそのまま使用） */
+  border: 1px solid rgba(240, 240, 240, 0.9);
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
   color: var(--muted);
   cursor: pointer;
-  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.10);
+  box-shadow: 0 2px 10px rgba(90, 70, 60, 0.08);
 }
 #to-top::before { content: "↑ "; }
 
