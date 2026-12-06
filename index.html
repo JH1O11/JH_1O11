@@ -159,12 +159,21 @@
       return;
     }
     document.body.style.overflow = 'hidden';
+    function toTop() { window.scrollTo(0, 0); }
     function tryOpen() {
-      var value = document.getElementById('gate-input').value;
+      var input = document.getElementById('gate-input');
+      var value = input.value;
       if (value === PASSWORD) {
         sessionStorage.setItem('gate-open', '1');
+        input.blur();
         overlay.style.display = 'none';
         document.body.style.overflow = '';
+        // iPhoneは入力欄タップ時にキーボード分だけ画面がずれるため、
+        // 開いた直後に一番上へ戻す（キーボードが閉じるタイミング対策で数回）
+        toTop();
+        requestAnimationFrame(toTop);
+        setTimeout(toTop, 60);
+        setTimeout(toTop, 300);
       } else {
         document.getElementById('gate-error').textContent = 'Passwordがちがうみたいです';
       }
