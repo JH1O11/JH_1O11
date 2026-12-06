@@ -197,8 +197,8 @@ img {
   letter-spacing: 0.22em;
   margin: 0;
 }
-/* タイトルの上に添える小さい英字の1行（全ページ共通）。
-   小さい文字用の LINE Seed JP で、字間を広げて薄いグレーで控えめに */
+/* フッターに添える小さい英字の1行（全ページ共通）。
+   小さい文字用の LINE Seed JP で、字間を広げてグレーで控えめに */
 .site-subtitle {
   font-family: var(--font-note);
   font-size: 11px;
@@ -206,9 +206,6 @@ img {
   color: var(--muted);
   margin: 0 0 5px;
 }
-/* ヘッダーの英字行だけは従来の淡いグレー（#8f8f8f）を維持する。
-   フッターの同名行は --muted に従い、一段濃いグレーになる */
-.site-header .site-subtitle { color: #8f8f8f; }
 /* 見出しの上に添える小さい英字ラベル（.site-subtitle と同じ様式）。
    文字色だけ差し色のドーンピンクにする */
 .section-label {
@@ -517,9 +514,6 @@ footer {
   background-position: center;
   background-repeat: no-repeat;
   display: block;
-  /* 画像の輪郭に細い薄い枠線を付ける（白っぽい画像でも境界が分かるように）。
-     background-image の上に重ねるため、内側の影で表現する */
-  box-shadow: inset 0 0 0 1px #e5e5e5;
   /* タップ時の拡大をなめらかにする */
   transition: transform 0.2s ease;
   -webkit-touch-callout: none;
