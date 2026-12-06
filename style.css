@@ -1,14 +1,21 @@
 /* ============================================================
    共通デザイン
    白ベース＋黒アクセント、フォントは Zen Maru Gothic（Zen丸ゴシック）
-   （サイトタイトルだけ Monomaniac One、
+   （サイトタイトルだけ Nicoca-v2（にこかフォントVer2）、
      小見出しより小さい解説・補足の文字だけ LINE Seed JP）、スマホ対応
    初見でも迷わないよう、余白と見出しの階層をゆったり取った設計
    ============================================================ */
 /* フォントは Google Fonts から読み込む。
    Zen Maru Gothic はウェイト 400（本文）・500・700（見出し・太字）・900 を使用 */
-@import url('https://fonts.googleapis.com/css2?family=Monomaniac+One&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap');
+/* サイトタイトル用：にこかフォントVer2（SIL Open Font License 1.1）。
+   Google Fonts には無いため、サイト内に置いた woff2 を読み込む。
+   ライセンス文は fonts/OFL.txt に同梱 */
+@font-face {
+  font-family: "Nicoca-v2";
+  src: url('fonts/nicoca.woff2') format('woff2');
+  font-display: swap;
+}
 /* LINE Seed JP は Google Fonts には無いため、Fontsource（jsDelivr CDN）から
    読み込む。小さい解説文字用にウェイト 400・700 を使用 */
 @import url('https://cdn.jsdelivr.net/npm/@fontsource/line-seed-jp@5.2.1/400.css');
@@ -190,7 +197,7 @@ img {
   text-align: center;
 }
 .site-title {
-  font-family: "Monomaniac One", "Zen Maru Gothic", sans-serif;
+  font-family: "Nicoca-v2", "Zen Maru Gothic", sans-serif;
   font-size: 1.5rem;
   /* 見出しは少し細く・字間を広げて軽くする（試作5の値） */
   font-weight: 400;
@@ -431,7 +438,7 @@ footer .site-subtitle {
   background: var(--bg);
 }
 .gate-box h1 {
-  font-family: "Monomaniac One", "Zen Maru Gothic", sans-serif;
+  font-family: "Zen Maru Gothic", sans-serif;
   font-size: 1.2rem;
   margin: 0 0 8px;
 }
