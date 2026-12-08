@@ -125,6 +125,25 @@ if (window.self !== window.top) document.documentElement.classList.add('framed')
   audio.addEventListener('timeupdate', function () {
     if (!audio.paused) sessionStorage.setItem('bgm-time', String(audio.currentTime));
   });
+  // タブやアプリを離れたら一時停止し、戻ってきたら再開する
+  var wasPlaying = false;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      wasPlaying = !audio.paused;
+      if (wasPlaying) audio.pause();
+    } else if (wasPlaying && isOn()) {
+      wasPlaying = false;
+      var p = audio.play();
+      if (p && p.catch) {
+        p.catch(function () {
+          document.addEventListener('pointerdown', function h() {
+            document.removeEventListener('pointerdown', h);
+            if (isOn()) audio.play().catch(function () {});
+          });
+        });
+      }
+    }
+  });
   if (isOn()) start();
   update();
 })();
