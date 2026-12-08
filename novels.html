@@ -300,6 +300,15 @@ body.viewer-open { overflow: hidden; }
   white-space: nowrap;
 }
 </style>
+<style>
+/* 枠（シェル）の中では内側のタブバーとスピーカーボタンを隠す */
+html.framed .tab-bar { display: none !important; }
+html.framed #bgm-toggle { display: none !important; }
+html.framed main { padding-bottom: 24px !important; }
+</style>
+<script>
+if (window.self !== window.top) document.documentElement.classList.add('framed');
+</script>
 </head>
 <body>
 
@@ -772,6 +781,7 @@ SSデータここまで
   var audio = document.getElementById('bgm');
   var toggle = document.getElementById('bgm-toggle');
   if (!audio || !toggle) return;
+  if (window.self !== window.top) return;
   audio.volume = 0.15;
   function isOn() { return sessionStorage.getItem('bgm-on') === '1'; }
   function update() { toggle.dataset.state = isOn() ? 'on' : 'off'; }
