@@ -133,9 +133,13 @@ body.profile-open { overflow: hidden; }
 .metaphor-list {
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+/* 7項目で最後の1つだけ余るため、「温度」は横幅いっぱいにして締める */
+.metaphor-item:last-child {
+  grid-column: 1 / -1;
 }
 .metaphor-item {
   background: rgba(255, 255, 255, 0.85);
