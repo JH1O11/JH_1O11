@@ -141,16 +141,27 @@
 }
 /* スピーカーボタンの見た目は style.css の共通指定を使う */
 
-/* 試作シェル：画面いっぱいの枠だけを表示し、中身はiframeがスクロールする */
+/* シェル：画面を「中身の枠＋下のタブバー」の縦並びにし、
+   枠はタブバーの上の領域だけを使う（枠内の全画面表示が
+   タブバーに隠れて操作できなくなるのを防ぐ） */
 html, body { height: 100%; }
-body { overflow: hidden; }
+body {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
 #frame {
-  position: fixed;
-  inset: 0;
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
   width: 100%;
-  height: 100%;
   border: 0;
   display: block;
+}
+.tab-bar {
+  position: relative;
+  flex: 0 0 auto;
 }
 </style>
 </head>
