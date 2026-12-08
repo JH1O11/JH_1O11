@@ -125,19 +125,26 @@ body.profile-open { overflow: hidden; }
   }
 }
 
-/* ---------- ふたりを例えるなら：リスト形式 ---------- */
-/* 表ではなく、項目ラベル（小さい文字）＋値を1行ずつゆったり並べる。
+/* ---------- ふたりを例えるなら：カード形式 ---------- */
+/* 1項目ずつ白いカードにして並べる。細い区切り線だけだと
+   背景に溶けて見えにくいため（2026-12-08 ゆらちゃん報告）、
+   サイト共通のカードと同じ白＋柔らかい影で区切る。
    このセクション専用の見せ方で、他のセクションの表には影響しない */
 .metaphor-list {
   margin: 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 .metaphor-item {
-  padding: 10px 2px 12px;
-  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius);
+  box-shadow:
+    0 2px 6px rgba(90, 70, 60, 0.04),
+    0 14px 38px rgba(90, 70, 60, 0.07);
+  padding: 14px 18px 16px;
 }
-.metaphor-item:first-child { padding-top: 4px; }
-.metaphor-item:last-child { border-bottom: none; }
 .metaphor-label {
   font-family: var(--font-note);
   font-size: 0.8rem;
