@@ -110,7 +110,7 @@ html, body, body * {
 }
 
 /* ---------- 一覧のページ分け ---------- */
-/* 一覧は1ページ4作品ずつ表示し、下のボタンで切り替える */
+/* 一覧は1ページ3作品ずつ表示し、下のボタンで切り替える */
 .list-pagination {
   display: flex;
   align-items: center;
@@ -118,7 +118,7 @@ html, body, body * {
   flex-wrap: wrap;
   gap: 8px;
   /* 下の余白はタブバー分（58px＋セーフエリア）＋ゆとり24pxを確保する：
-     4作品表示だと一覧がちょうど1画面分になり、ページネーションが
+     一覧が1画面分に近づくと、ページネーションが
      画面下端の固定タブバーと重なってしまうため（2026-12-08 ゆらちゃん報告） */
   margin: 12px 0 calc(82px + env(safe-area-inset-bottom));
 }
@@ -508,7 +508,7 @@ SSデータここまで
     return a.index - b.index;
   });
   /* ---------- 一覧のページ分け（1ページ5作品ずつ） ---------- */
-  var LIST_PAGE_SIZE = 4;
+  var LIST_PAGE_SIZE = 3;
   var listPaginationEl = document.getElementById('list-pagination');
   var currentListPage = 0;
 
