@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>SS | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=23">
 <style>
 /* ============================================================
 SS（画像投稿）専用スタイル
@@ -745,17 +745,12 @@ SSデータここまで
   </div>
 </nav>
 
-<button type="button" id="to-top">トップへもどる</button>
 <script>
   // ズーム・拡大の抑止：ピンチ等のジェスチャとCtrl+ホイール拡大を防ぐ
   // （viewport の user-scalable=no と併用。ブラウザ仕様上、完全な禁止はできない範囲あり）
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
   document.addEventListener('gesturechange', function (e) { e.preventDefault(); });
   document.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
-  // トップへもどるボタン
-  document.getElementById('to-top').addEventListener('click', function () {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
 </script>
 </body>
 </html>

@@ -914,29 +914,5 @@ h4.sub-sub-title {
   .guide-card:active { transform: none; }
 }
 
-/* ---------- トップへもどるボタン（全ページ共通・右下固定） ---------- */
-#to-top {
-  position: fixed;
-  right: 12px;
-  /* 下部固定タブバーと重ならないよう、バーの少し上に置く */
-  bottom: calc(70px + env(safe-area-inset-bottom));
-  z-index: 900;
-  font-family: inherit;
-  /* 小さめ・控えめなサイズ（タップしやすい最低限の高さ40pxは確保） */
-  font-size: 0.82rem;
-  min-height: 40px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  /* タブバーと同じくすりガラスにする（試作5の値をそのまま使用） */
-  border: 1px solid rgba(240, 240, 240, 0.9);
-  background: rgba(255, 255, 255, 0.55);
-  -webkit-backdrop-filter: blur(12px) saturate(1.4);
-  backdrop-filter: blur(12px) saturate(1.4);
-  color: var(--muted);
-  cursor: pointer;
-  box-shadow: 0 2px 10px rgba(90, 70, 60, 0.08);
-}
-#to-top::before { content: "↑ "; }
-
 /* ---------- ギャラリー：空カテゴリの表示 ---------- */
 #gallery-empty { font-size: 1rem; }
