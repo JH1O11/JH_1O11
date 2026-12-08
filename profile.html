@@ -170,8 +170,6 @@ body.profile-open { overflow: hidden; }
 html.framed .tab-bar { display: none !important; }
 html.framed #bgm-toggle { display: none !important; }
 html.framed main { padding-bottom: 24px !important; }
-html.framed body { padding-bottom: 0 !important; }
-html.framed .list-pagination { margin-bottom: 12px !important; }
 </style>
 <script>
 if (window.self !== window.top) document.documentElement.classList.add('framed');
@@ -330,6 +328,14 @@ if (window.self !== window.top) document.documentElement.classList.add('framed')
     // 「もどる」で項目一覧に戻る。
     var sections = document.querySelectorAll('.profile-section');
 
+
+    // 枠の中で開いている間、外側のタブバーを隠してもらう通知
+    function notifyOverlay(open) {
+      if (window.self !== window.top) {
+        window.parent.postMessage(open ? 'jm-overlay-open' : 'jm-overlay-close', '*');
+      }
+    }
+
     function openSection(id) {
       var target = null;
       sections.forEach(function (s) {
@@ -340,6 +346,7 @@ if (window.self !== window.top) document.documentElement.classList.add('framed')
       });
       if (!target) return;
       document.body.classList.add('profile-open'); // 背面のスクロールを止める
+      notifyOverlay(true);
       var body = target.querySelector('.profile-viewer-body');
       if (body) body.scrollTop = 0; // 開いたら先頭から見せる
       window.scrollTo(0, 0);
@@ -351,6 +358,7 @@ if (window.self !== window.top) document.documentElement.classList.add('framed')
         s.hidden = true;
       });
       document.body.classList.remove('profile-open');
+      notifyOverlay(false);
     }
 
     document.querySelectorAll('.profile-menu-button').forEach(function (btn) {

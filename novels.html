@@ -305,8 +305,6 @@ body.viewer-open { overflow: hidden; }
 html.framed .tab-bar { display: none !important; }
 html.framed #bgm-toggle { display: none !important; }
 html.framed main { padding-bottom: 24px !important; }
-html.framed body { padding-bottom: 0 !important; }
-html.framed .list-pagination { margin-bottom: 12px !important; }
 </style>
 <script>
 if (window.self !== window.top) document.documentElement.classList.add('framed');
@@ -725,6 +723,14 @@ SSデータここまで
     }
   });
 
+
+    // 枠の中で開いている間、外側のタブバーを隠してもらう通知
+    function notifyOverlay(open) {
+      if (window.self !== window.top) {
+        window.parent.postMessage(open ? 'jm-overlay-open' : 'jm-overlay-close', '*');
+      }
+    }
+
   /* ---------- 開く／戻る ---------- */
   function openNovel(i) {
     currentNovel = NOVELS[i];
@@ -734,6 +740,7 @@ SSデータここまで
       '全' + totalPages() + 'ページ';
     listEl.style.display = 'none';
     viewerEl.classList.add('open');
+    notifyOverlay(true);
     document.body.classList.add('viewer-open'); /* 背面のスクロールを止める */
     window.scrollTo(0, 0);
     showPage(0); /* 開いたら1ページ目から */
@@ -741,6 +748,7 @@ SSデータここまで
 
   document.getElementById('back-button').addEventListener('click', function () {
     viewerEl.classList.remove('open');
+    notifyOverlay(false);
     document.body.classList.remove('viewer-open');
     listEl.style.display = '';
     window.scrollTo(0, 0);

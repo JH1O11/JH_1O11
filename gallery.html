@@ -227,8 +227,6 @@
 html.framed .tab-bar { display: none !important; }
 html.framed #bgm-toggle { display: none !important; }
 html.framed main { padding-bottom: 24px !important; }
-html.framed body { padding-bottom: 0 !important; }
-html.framed .list-pagination { margin-bottom: 12px !important; }
 </style>
 <script>
 if (window.self !== window.top) document.documentElement.classList.add('framed');
@@ -380,6 +378,13 @@ if (window.self !== window.top) document.documentElement.classList.add('framed')
       });
     }
 
+    // 枠の中で開いている間、外側のタブバーを隠してもらう通知
+    function notifyOverlay(open) {
+      if (window.self !== window.top) {
+        window.parent.postMessage(open ? 'jm-overlay-open' : 'jm-overlay-close', '*');
+      }
+    }
+
     function show(i, imgIdx) {
       if (currentList.length === 0) return;
       current = (i + currentList.length) % currentList.length;
@@ -404,6 +409,7 @@ if (window.self !== window.top) document.documentElement.classList.add('framed')
         ? capText + '（' + (currentImg + 1) + ' / ' + imgs.length + '）'
         : capText;
       lightbox.classList.add('open');
+      notifyOverlay(true);
     }
     // 前／次：セット内ではセットの画像を切り替え、端では前後のアイテムへ移る
     function step(d) {
@@ -415,7 +421,7 @@ if (window.self !== window.top) document.documentElement.classList.add('framed')
       var tImgs = itemImages(currentList[target]);
       show(target, d > 0 ? 0 : tImgs.length - 1);
     }
-    function hide() { lightbox.classList.remove('open'); }
+    function hide() { lightbox.classList.remove('open'); notifyOverlay(false); }
 
     var tabs = document.querySelectorAll('.gallery-tab');
     tabs.forEach(function (tab) {
