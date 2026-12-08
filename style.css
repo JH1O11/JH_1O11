@@ -60,7 +60,11 @@
 
 /* サイト全体のフォントを一段階小さめに（rem指定はすべてこの比率で縮小）。
    本文は15px相当になり、スマホでの読みやすさは維持する */
-html { font-size: 15px; }
+html {
+  /* iPhoneが枠（iframe）内ページの文字を自動で大きくし、
+     レイアウトが膨らんでボタン位置がずれるのを防ぐ */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%; font-size: 15px; }
 
 body {
   margin: 0;
