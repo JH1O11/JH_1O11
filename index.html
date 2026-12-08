@@ -126,6 +126,10 @@
 }
 /* エラー文：読みやすい赤系のまま、濃さだけ落として全体に馴染ませる */
 .gate-error { color: #b8504a; }
+/* 「このサイトについて」の文章：単語の途中で改行しないようにする
+   （.nw で包んだ言葉はひとかたまりで改行し、禁則も厳しめに効かせる） */
+.card p { line-break: strict; }
+.nw { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -194,9 +198,9 @@
   <h2 class="page-title">このサイトについて</h2>
 
   <div class="card">
-    <p>当サイトは、ふたりについての情報やメディア、SSなどの記録置き場です。</p>
-    <p>ほぼほぼ自分用なので、のんびり更新していきます。</p>
-    <p>よかったらゆっくり見ていってください。</p>
+    <p>当サイトは、<span class="nw">ふたりについて</span>の<span class="nw">情報やメディア</span>、<span class="nw">SSなどの</span><span class="nw">記録置き場</span>です。</p>
+    <p><span class="nw">ほぼほぼ自分用</span>なので、<span class="nw">のんびり</span><span class="nw">更新していきます</span>。</p>
+    <p>よかったら<span class="nw">ゆっくり</span><span class="nw">見ていってください</span>。</p>
   </div>
 
 </main>
