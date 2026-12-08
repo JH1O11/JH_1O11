@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <title>アカウント | JMデータベース</title>
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 
@@ -61,5 +61,64 @@
   document.addEventListener('gesturechange', function (e) { e.preventDefault(); });
   document.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 </script>
+<audio id="bgm" src="bgm.mp3" loop preload="none"></audio>
+<button id="bgm-toggle" type="button" data-state="off" aria-label="BGMのオン／オフ">
+  <svg class="bgm-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a9 9 0 0 1 0 12"/></svg>
+  <svg class="bgm-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
+</button>
+<script>
+/* BGM共通処理：オン／オフの状態と再生位置をセッションに保存し、
+   ページを移動しても（次のタップをきっかけに）続きから再生する */
+(function () {
+  var audio = document.getElementById('bgm');
+  var toggle = document.getElementById('bgm-toggle');
+  if (!audio || !toggle) return;
+  audio.volume = 0.15;
+  function isOn() { return sessionStorage.getItem('bgm-on') === '1'; }
+  function update() { toggle.dataset.state = isOn() ? 'on' : 'off'; }
+  function start() {
+    var t = parseFloat(sessionStorage.getItem('bgm-time') || '0');
+    if (t > 0) {
+      if (audio.readyState === 0) {
+        audio.addEventListener('loadedmetadata', function h() {
+          audio.removeEventListener('loadedmetadata', h);
+          try { audio.currentTime = t; } catch (e) {}
+        });
+      } else {
+        try { audio.currentTime = t; } catch (e) {}
+      }
+    }
+    var p = audio.play();
+    if (p && p.catch) {
+      p.catch(function () {
+        // ページ移動直後は自動再生が止められることがあるため、
+        // 最初のタップで再生を始める
+        document.addEventListener('pointerdown', function h() {
+          document.removeEventListener('pointerdown', h);
+          if (isOn()) audio.play().catch(function () {});
+        });
+      });
+    }
+  }
+  window.__bgmStart = start;
+  window.__bgmUpdate = update;
+  toggle.addEventListener('click', function () {
+    if (isOn()) {
+      sessionStorage.setItem('bgm-on', '0');
+      audio.pause();
+    } else {
+      sessionStorage.setItem('bgm-on', '1');
+      start();
+    }
+    update();
+  });
+  audio.addEventListener('timeupdate', function () {
+    if (!audio.paused) sessionStorage.setItem('bgm-time', String(audio.currentTime));
+  });
+  if (isOn()) start();
+  update();
+})();
+</script>
 </body>
+
 </html>
