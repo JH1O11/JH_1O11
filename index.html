@@ -130,6 +130,41 @@
    （.nw で包んだ言葉はひとかたまりで改行し、禁則も厳しめに効かせる） */
 .card p { line-break: strict; }
 .nw { white-space: nowrap; }
+/* BGM選択画面：質問文と、オフ側ボタンの控えめな見た目 */
+.bgm-text {
+  margin: 0 0 18px;
+  color: var(--text);
+}
+.bgm-off-btn {
+  background: rgba(255, 255, 255, 0.7) !important;
+  margin-top: 10px;
+}
+/* 入った後にBGMを止めたり再開したりするスピーカーボタン（右上固定）。
+   状態に合わせて、音が出ている方のアイコンだけを表示する */
+#bgm-toggle {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  right: 12px;
+  z-index: 900;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 240, 240, 0.9);
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  color: var(--muted);
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(90, 70, 60, 0.08);
+}
+#bgm-toggle svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#bgm-toggle[data-state="on"] .bgm-icon-off { display: none; }
+#bgm-toggle[data-state="off"] .bgm-icon-on { display: none; }
 </style>
 </head>
 <body>
@@ -142,14 +177,28 @@
      秘密の情報を置く用途には使わないでください。
      ============================================================ -->
 <div id="gate-overlay">
-  <div class="gate-box">
+  <div class="gate-box" id="pass-box">
     <svg class="gate-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e3b3ab"/></svg>
     <h1>Password</h1>
     <input type="password" id="gate-input" placeholder="固定ツイート参照" autocomplete="off">
     <button id="gate-button" type="button">ひらく</button>
     <p class="gate-error" id="gate-error"></p>
   </div>
+  <!-- パスワードの後に表示する、BGMのオン／オフ選択画面 -->
+  <div class="gate-box" id="bgm-box" hidden>
+    <svg class="gate-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e3b3ab"/></svg>
+    <h1>BGM</h1>
+    <p class="bgm-text">BGMを流しますか？</p>
+    <button id="bgm-on" type="button">オンで入る</button>
+    <button id="bgm-off" type="button" class="bgm-off-btn">オフで入る</button>
+  </div>
 </div>
+<!-- BGM本体（ループ再生・音量はスクリプト側で小さめに設定） -->
+<audio id="bgm" src="bgm.mp3" loop preload="none"></audio>
+<button id="bgm-toggle" type="button" hidden data-state="off" aria-label="BGMのオン／オフ">
+  <svg class="bgm-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a9 9 0 0 1 0 12"/></svg>
+  <svg class="bgm-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
+</button>
 <script>
   //  合言葉はここで変更できます 
   var PASSWORD = "261208";
@@ -157,27 +206,53 @@
 
   (function () {
     var overlay = document.getElementById('gate-overlay');
-    // 同じセッション内では再入力を省く
+    var audio = document.getElementById('bgm');
+    var toggle = document.getElementById('bgm-toggle');
+    // BGMの音量は小さめに（0〜1のうち0.15）
+    audio.volume = 0.15;
+    function updateToggle() {
+      toggle.dataset.state = audio.paused ? 'off' : 'on';
+    }
+    // 入った後もBGMを止めたり再開したりできる小さいボタン
+    toggle.addEventListener('click', function () {
+      if (audio.paused) {
+        audio.play().catch(function () {});
+      } else {
+        audio.pause();
+      }
+      updateToggle();
+    });
+    // 同じセッション内では再入力を省く（BGMボタンだけ出す）
     if (sessionStorage.getItem('gate-open') === '1') {
       overlay.style.display = 'none';
+      toggle.hidden = false;
+      updateToggle();
       return;
     }
     document.body.style.overflow = 'hidden';
     function toTop() { window.scrollTo(0, 0); }
+    function closeGate() {
+      overlay.style.display = 'none';
+      document.body.style.overflow = '';
+      toggle.hidden = false;
+      updateToggle();
+      // iPhoneは入力欄タップ時にキーボード分だけ画面がずれるため、
+      // 開いた直後に一番上へ戻す（キーボードが閉じるタイミング対策で数回）
+      toTop();
+      requestAnimationFrame(toTop);
+      setTimeout(toTop, 60);
+      setTimeout(toTop, 300);
+    }
     function tryOpen() {
       var input = document.getElementById('gate-input');
       var value = input.value;
       if (value === PASSWORD) {
         sessionStorage.setItem('gate-open', '1');
         input.blur();
-        overlay.style.display = 'none';
-        document.body.style.overflow = '';
-        // iPhoneは入力欄タップ時にキーボード分だけ画面がずれるため、
-        // 開いた直後に一番上へ戻す（キーボードが閉じるタイミング対策で数回）
+        // パスワードが合ったら、BGMのオン／オフ選択画面に切り替える
+        document.getElementById('pass-box').hidden = true;
+        document.getElementById('bgm-box').hidden = false;
         toTop();
-        requestAnimationFrame(toTop);
-        setTimeout(toTop, 60);
-        setTimeout(toTop, 300);
       } else {
         document.getElementById('gate-error').textContent = 'Passwordがちがうみたいです';
       }
@@ -185,6 +260,14 @@
     document.getElementById('gate-button').addEventListener('click', tryOpen);
     document.getElementById('gate-input').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') tryOpen();
+    });
+    document.getElementById('bgm-on').addEventListener('click', function () {
+      // ボタンのタップが再生のきっかけになる（自動再生の制限対策）
+      audio.play().catch(function () {});
+      closeGate();
+    });
+    document.getElementById('bgm-off').addEventListener('click', function () {
+      closeGate();
     });
   })();
 </script>
