@@ -269,11 +269,43 @@ body.viewer-open { overflow: hidden; }
   user-select: none;
   -webkit-user-select: none;
 }
-/* ページ送りの操作バー */
+/* 画像の左右に置く、丸い半透明のページ送りボタン。
+   画像は縦長で左右に余白ができるので、本文には被らない。
+   端のページでは disabled になり、姿を消す */
+.page-side-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 240, 240, 0.9);
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  backdrop-filter: blur(8px) saturate(1.4);
+  color: var(--muted);
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(90, 70, 60, 0.10);
+}
+.page-side-btn.prev { left: 8px; }
+.page-side-btn.next { right: 8px; }
+.page-side-btn svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.page-side-btn:disabled {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ページ送りの操作バー（ページ数の表示のみ） */
 .pager {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
   flex: 0 0 auto;
   margin-top: 10px;
@@ -334,11 +366,11 @@ if (window.self !== window.top) document.documentElement.classList.add('framed')
     <div class="ss-stage-wrap">
       <div id="ss-stage" role="img" aria-label="SSのページ画像"></div>
       <div class="ss-shield" id="ss-shield"></div>
+      <button class="page-side-btn prev" id="page-prev" type="button" aria-label="前のページ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 5.5 8 12 14.5 18.5"/></svg></button>
+      <button class="page-side-btn next" id="page-next" type="button" aria-label="次のページ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9.5 5.5 16 12 9.5 18.5"/></svg></button>
     </div>
     <div class="pager" id="pager">
-      <button class="pager-button" id="page-prev" type="button">← 前へ</button>
       <span id="page-indicator">1 / 1</span>
-      <button class="pager-button" id="page-next" type="button">次へ →</button>
     </div>
   </div>
 </main>
