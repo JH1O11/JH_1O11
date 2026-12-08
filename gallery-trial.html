@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- 検索避け：検索エンジンに登録しない -->
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<title>ギャラリー | JMデータベース</title>
+<!-- ?v= はキャッシュ対策：古い style.css がブラウザに残っていて
+     レイアウトが崩れるのを防ぐため、CSSを更新したら数字を上げる -->
+<link rel="stylesheet" href="style.css?v=24">
+<style>
+/* ============================================================
+   ギャラリー必須スタイル（このページ内に直接記載）
+   外部 style.css の読み込み遅延・キャッシュ不整合で
+   画像タイルの高さが潰れる事故を防ぐため、ギャラリーと
+   ライトボックスの要のルールは gallery.html と一体で持つ。
+   style.css 側の同名ルールと同じ値にそろえてある。
+   ============================================================ */
+.gallery-tabs {
+  display: flex;
+  gap: 3px;
+  background: #f2f2f2;
+  border-radius: 10px;
+  padding: 3px;
+  margin-bottom: 13px;
+  /* スクロールしても画面上部に張り付く（背景は不透明で透けない） */
+  position: sticky;
+  top: 8px;
+  z-index: 500;
+  box-shadow: 0 0 0 6px #fdfdfa, 0 10px 14px -6px rgba(0, 0, 0, 0.18);
+}
+.gallery-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: inherit;
+  /* カテゴリが5つになり「ポートフォリオ」が2行に折り返すため、
+     フォントを小さくし改行禁止にして1行に収める（ゆらちゃん選択の方法）。
+     幅は文字数に応じて配分し、長いラベルが潰れないようにする */
+  font-size: 0.82rem;
+  white-space: nowrap;
+  min-height: 44px;
+  padding: 10px 2px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  /* 小さい文字の読みやすさのため、style.css の --muted と同じ一段濃いグレー */
+  color: #6f6f6f;
+  cursor: pointer;
+}
+.gallery-tab[data-category="illust"] { flex-grow: 4; }
+.gallery-tab[data-category="template"] { flex-grow: 5; }
+.gallery-tab[data-category="other"] { flex-grow: 3; }
+.gallery-tab[data-category="gift"] { flex-grow: 1.5; }
+.gallery-tab[data-category="portfolio"] { flex-grow: 6; }
+.gallery-tab.current {
+  background: #111111;
+  color: #ffffff;
+  font-weight: 700;
+}
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.gallery-grid figure {
+  margin: 0;
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fafafa;
+  cursor: pointer;
+  /* 描き直されるたびに、ふわっと出てくる（style.css 側と同値）。
+     時間差の animation-delay は描画側でタイルごとに指定する */
+  animation: rise-in 0.5s ease-out backwards;
+}
+/* ふわっと浮き上がる表示のキーフレーム（style.css 側と同値。
+   このページは要のルールをページ内に複製して持つ方針のため、こちらにも置く） */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.gallery-grid .gallery-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: block;
+  /* タップ時の拡大をなめらかにする（style.css 側と同値） */
+  transition: transform 0.2s ease;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* グリッド画像をタップした瞬間だけ、ほんの少し拡大する（style.css 側と同値）。
+   親の figure が overflow: hidden なので、はみ出しはタイル内で収まる。
+   ライトボックス内の画像には付けない */
+.gallery-grid figure:active .gallery-thumb {
+  transform: scale(1.03);
+}
+/* 動きを減らす設定の端末では拡大しない・ふわっと表示もしない */
+@media (prefers-reduced-motion: reduce) {
+  .gallery-grid figure:active .gallery-thumb { transform: none; }
+  .gallery-grid .gallery-thumb { transition: none; }
+  .gallery-grid figure { animation: none; }
+}
+.gallery-grid figcaption {
+  font-size: 0.95rem;
+  padding: 6px 10px;
+  color: #3d3d3d;
+  line-height: 1.5;
+}
+.gallery-count {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+#gallery-empty { font-size: 1rem; }
+#lightbox {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  background: rgba(0, 0, 0, 0.88);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 16px;
+}
+#lightbox.open { display: flex; }
+/* ステージ方式：画像を表示するステージの高さを固定し（ライトボックスの
+   高さからキャプション＋ボタン＋余白を引いた残り全部）、画像はその中で
+   contain 表示する。横長・縦長・正方形どの画像でもキャプションと
+   ボタンの位置が変わらないので、続けてタップしても押し間違えない */
+.lightbox-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.lightbox-img-wrap {
+  position: relative;
+  line-height: 0;
+  width: 100%;
+  min-height: 0;
+  /* 残りの高さをすべてステージが受け持つ（＝ステージの高さは固定） */
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#lightbox-img {
+  width: min(92vw, 900px);
+  /* ステージいっぱいの高さ。画像は background の contain で中央に収まる */
+  height: 100%;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 8px;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lightbox-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* キャプションは高さ固定（長い文でも折り返してボタンを押し下げない） */
+#lightbox-caption {
+  color: #fff;
+  margin: 12px 0 0;
+  font-size: 1rem;
+  line-height: 24px;
+  height: 24px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: none;
+}
+.lightbox-nav {
+  flex: none;
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+  /* iPhone Safari の下部バーやホームインジケータにボタンが重ならないよう、
+     safe-area 分＋少し上へ余裕を持たせる */
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+}
+.lightbox-nav button {
+  font-family: inherit;
+  font-size: 1rem;
+  min-height: 44px;
+  padding: 8px 22px;
+  border-radius: 8px;
+  border: 1px solid #fff;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+</style>
+<style>
+/* 枠（シェル）の中では内側のタブバーとスピーカーボタンを隠す */
+html.framed .tab-bar { display: none !important; }
+html.framed #bgm-toggle { display: none !important; }
+html.framed main { padding-bottom: 24px !important; }
+</style>
+<script>
+if (window.self !== window.top) document.documentElement.classList.add('framed');
+</script>
+</head>
+<body>
+
+
+<main>
+  <p class="section-label">GALLERY</p>
+  <h2 class="page-title">ギャラリー</h2>
+
+  <!-- 分類タブ -->
+  <div class="gallery-tabs" role="tablist">
+    <button type="button" class="gallery-tab current" data-category="illust">イラスト</button>
+    <button type="button" class="gallery-tab" data-category="template">テンプレート</button>
+    <button type="button" class="gallery-tab" data-category="other">その他</button>
+    <button type="button" class="gallery-tab" data-category="gift">♡</button>
+    <button type="button" class="gallery-tab" data-category="portfolio">ポートフォリオ</button>
+  </div>
+
+  <div class="gallery-grid" id="gallery-grid"></div>
+  <p id="gallery-empty" hidden>準備中です</p>
+</main>
+
+<!-- 拡大表示 -->
+<div id="lightbox">
+  <!-- 保存対策：画像は <img> ではなく div の background-image で表示する。
+       画像要素そのものが無いため、長押し／右クリックの「画像を保存」
+       メニューが基本的に出ない。さらに透明な層（.lightbox-shield）を
+       重ねて、表示エリアを直接長押しできないようにしている -->
+  <div class="lightbox-content">
+    <div class="lightbox-img-wrap">
+      <div id="lightbox-img" role="img" aria-label=""></div>
+      <div class="lightbox-shield" aria-hidden="true"></div>
+    </div>
+    <p id="lightbox-caption"></p>
+    <div class="lightbox-nav">
+      <button id="lightbox-prev" type="button">← 前</button>
+      <button id="lightbox-close" type="button">閉じる</button>
+      <button id="lightbox-next" type="button">次 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ============================================================
+     ギャラリーのデータ
+     画像の追加はここ
+     images/ にファイルを置いて、下の ITEMS に1行追加してください。
+     category は "illust"（イラスト）／"template"（テンプレート）／
+     "other"（その他）／"gift"（いただきもの）／
+     "portfolio"（ポートフォリオ）のどれかを指定します。
+     複数枚を1アイテムにまとめたいときは、src の代わりに
+     images: ["画像1", "画像2"] と書きます（拡大表示で前後に切り替わります）。
+     ============================================================ */
+  var ITEMS = [
+    { src: "images/ill-12.webp", caption: "くつろぎマイルーム", category: "illust" },
+    { src: "images/ill-11.webp", caption: "スイスイウェア(デフォルメ)", category: "illust" },
+    { src: "images/ill-10.webp", caption: "出会い", category: "illust" },
+    { src: "images/ill-09.webp", caption: "BBパロ", category: "illust" },
+    { src: "images/ill-08.webp", caption: "カウントダウン", category: "illust" },
+    { src: "images/ill-07.webp", caption: "クラブウェア", category: "illust" },
+    { src: "images/ill-06.webp", caption: "デフォルメ", category: "illust" },
+    { src: "images/ill-05.webp", caption: "Whiteday2026", category: "illust" },
+    { src: "images/ill-04.webp", caption: "2000th anniversary", category: "illust" },
+    { src: "images/ill-03.webp", caption: "スイスイウェア", category: "illust" },
+    { src: "images/ill-02.webp", caption: "1000th anniversary", category: "illust" },
+    { src: "images/tpl-report-card.webp", caption: "REPORT CARD", category: "template" },
+    { src: "images/tpl-valentine.webp", caption: "For my Valentine", category: "template" },
+    { src: "images/tpl-neko.webp", caption: "猫になったあなた", category: "template" },
+    { images: ["images/tpl-hand-in-hand-01.webp", "images/tpl-hand-in-hand-02.webp"], caption: "Hand in Hand", category: "template" },
+    { src: "images/tpl-dialogue-sheet.webp", caption: "DIALOGUE SHEET", category: "template" },
+    { src: "images/tpl-campanula.webp", caption: "称号", category: "other" },
+    { src: "images/oth-character-logo.webp", caption: "キャラクターロゴ", category: "other" },
+    { src: "images/oth-item.webp", caption: "固有アイテム", category: "other" },
+    { src: "images/gift-01.webp", caption: "🎀", category: "gift" },
+    { images: ["images/pf-ticket-01.webp", "images/pf-ticket-02.webp"], caption: "映画チケット", category: "portfolio" },
+    { src: "images/pf-11.webp", caption: "カプ紹介(twst ver.)", category: "portfolio" },
+    { src: "images/pf-10.webp", caption: "カプ紹介", category: "portfolio" },
+    { src: "images/pf-09.webp", caption: "セリフ紹介", category: "portfolio" },
+    { src: "images/pf-08.webp", caption: "口調紹介", category: "portfolio" },
+    { src: "images/pf-07.webp", caption: "ルーティンログ", category: "portfolio" },
+    { src: "images/pf-06.webp", caption: "カードボイス", category: "portfolio" },
+    { src: "images/pf-05.webp", caption: "イメージソング", category: "portfolio" },
+    { src: "images/pf-04.webp", caption: "召喚告知バナー", category: "portfolio" },
+    { src: "images/pf-03.webp", caption: "広告", category: "portfolio" },
+    { src: "images/pf-02.webp", caption: "召喚告知バナー", category: "portfolio" },
+    { src: "images/pf-01.webp", caption: "小説表紙", category: "portfolio" },
+    // 例：{ src: "images/example.webp", caption: "説明", category: "template" },
+  ];
+  /* ============================================================
+     ギャラリーのデータここまで
+     ============================================================ */
+
+  (function () {
+    var grid = document.getElementById('gallery-grid');
+    var emptyNote = document.getElementById('gallery-empty');
+    var lightbox = document.getElementById('lightbox');
+    var stage = document.getElementById('lightbox-img');
+    var caption = document.getElementById('lightbox-caption');
+    var currentList = [];
+    var current = 0;
+    var currentImg = 0;
+    var currentSrc = '';
+
+    // アイテムの画像一覧（セットは images、通常は src 1枚）
+    function itemImages(it) {
+      if (it.images && it.images.length) return it.images;
+      return it.src ? [it.src] : [];
+    }
+
+    function render(category) {
+      currentList = ITEMS.filter(function (it) { return it.category === category; });
+      grid.innerHTML = '';
+      emptyNote.hidden = currentList.length > 0;
+      currentList.forEach(function (it, i) {
+        var fig = document.createElement('figure');
+        /* 並び順に時間差を付けてふわっと出す。
+           1つにつき0.05秒ずつ、上限0.4秒（9個目以降はすべて0.4秒） */
+        fig.style.animationDelay = (Math.min(i, 8) * 0.05) + 's';
+        // 保存対策：<img> は使わず、div の background-image で表示する
+        var thumb = document.createElement('div');
+        thumb.className = 'gallery-thumb';
+        var imgs = itemImages(it);
+        thumb.style.backgroundImage = 'url("' + (imgs[0] || '') + '")';
+        if (imgs.length > 1) {
+          var badge = document.createElement('span');
+          badge.className = 'gallery-count';
+          badge.textContent = imgs.length + '枚';
+          thumb.appendChild(badge);
+        }
+        // 保険：スタイルシート側のルールが何らかの理由で効かなくても
+        // タイルの高さと表示方法が崩れないよう、要の指定は直接も入れる
+        thumb.style.display = 'block';
+        thumb.style.width = '100%';
+        thumb.style.aspectRatio = '3 / 4';
+        thumb.style.backgroundSize = 'cover';
+        thumb.style.backgroundPosition = 'center';
+        thumb.style.backgroundRepeat = 'no-repeat';
+        thumb.setAttribute('role', 'img');
+        thumb.setAttribute('aria-label', it.caption);
+        var cap = document.createElement('figcaption');
+        cap.textContent = it.caption;
+        fig.appendChild(thumb);
+        fig.appendChild(cap);
+        fig.addEventListener('click', function () { show(i); });
+        grid.appendChild(fig);
+      });
+    }
+
+    function show(i, imgIdx) {
+      if (currentList.length === 0) return;
+      current = (i + currentList.length) % currentList.length;
+      var imgs = itemImages(currentList[current]);
+      if (imgs.length === 0) return;
+      currentImg = (((imgIdx || 0) % imgs.length) + imgs.length) % imgs.length;
+      currentSrc = imgs[currentImg];
+      // 保存対策：<img> は使わず、div の background-image で表示する
+      stage.style.backgroundImage = 'url("' + currentSrc + '")';
+      // ステージ方式：表示ボックスはステージいっぱいの固定サイズ。
+      // 画像の縦横比によらず大きさは変えず、contain で中央に収める
+      stage.style.width = 'min(92vw, 900px)';
+      stage.style.height = '100%';
+      stage.style.aspectRatio = 'auto';
+      stage.style.backgroundSize = 'contain';
+      stage.style.backgroundPosition = 'center';
+      stage.style.backgroundRepeat = 'no-repeat';
+      var capText = currentList[current].caption || '';
+      stage.setAttribute('aria-label', capText);
+      // セット（複数枚）のときだけ「（1 / 2）」のような現在位置を添える
+      caption.textContent = imgs.length > 1
+        ? capText + '（' + (currentImg + 1) + ' / ' + imgs.length + '）'
+        : capText;
+      lightbox.classList.add('open');
+    }
+    // 前／次：セット内ではセットの画像を切り替え、端では前後のアイテムへ移る
+    function step(d) {
+      if (currentList.length === 0) return;
+      var imgs = itemImages(currentList[current]);
+      var ni = currentImg + d;
+      if (ni >= 0 && ni < imgs.length) { show(current, ni); return; }
+      var target = (current + d + currentList.length) % currentList.length;
+      var tImgs = itemImages(currentList[target]);
+      show(target, d > 0 ? 0 : tImgs.length - 1);
+    }
+    function hide() { lightbox.classList.remove('open'); }
+
+    var tabs = document.querySelectorAll('.gallery-tab');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        tabs.forEach(function (t) { t.classList.remove('current'); });
+        tab.classList.add('current');
+        hide();
+        render(tab.getAttribute('data-category'));
+      });
+    });
+
+    // 保存対策：画像の上での右クリック／長押しコンテキストメニューを抑止
+    // （グリッド・拡大の両方に効く。background-image 表示の div も対象）
+    document.addEventListener('contextmenu', function (e) {
+      var t = e.target;
+      if (!t) return;
+      if (t.tagName === 'IMG') { e.preventDefault(); return; }
+      if (t.closest && (t.closest('.gallery-thumb') || t.closest('.lightbox-img-wrap'))) {
+        e.preventDefault();
+      }
+    });
+
+    document.getElementById('lightbox-close').addEventListener('click', hide);
+    document.getElementById('lightbox-prev').addEventListener('click', function () { step(-1); });
+    document.getElementById('lightbox-next').addEventListener('click', function () { step(1); });
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) hide();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') hide();
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
+    });
+    render('illust');
+  })();
+</script>
+
+<footer>
+  <svg class="footer-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e3b3ab"/></svg>
+  <p class="site-subtitle">JACK × AMELIA DATABASE</p>
+</footer>
+
+
+<nav class="tab-bar" aria-label="メインナビゲーション">
+  <div class="tab-bar-inner">
+    <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>ホーム</span></a>
+    <a href="profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>プロフィール</span></a>
+    <a href="novels.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>SS</span></a>
+    <a href="gallery.html" class="current" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>ギャラリー</span></a>
+    <a href="links.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>アカウント</span></a>
+  </div>
+</nav>
+
+<script>
+  // ズーム・拡大の抑止：ピンチ等のジェスチャとCtrl+ホイール拡大を防ぐ
+  // （viewport の user-scalable=no と併用。ブラウザ仕様上、完全な禁止はできない範囲あり）
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('gesturechange', function (e) { e.preventDefault(); });
+  document.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+</script>
+<audio id="bgm" src="bgm.mp3" loop preload="none"></audio>
+<button id="bgm-toggle" type="button" data-state="off" aria-label="BGMのオン／オフ">
+  <svg class="bgm-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a9 9 0 0 1 0 12"/></svg>
+  <svg class="bgm-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
+</button>
+<script>
+/* BGM共通処理：オン／オフの状態と再生位置をセッションに保存し、
+   ページを移動しても（次のタップをきっかけに）続きから再生する */
+(function () {
+  var audio = document.getElementById('bgm');
+  var toggle = document.getElementById('bgm-toggle');
+  if (!audio || !toggle) return;
+  if (window.self !== window.top) return;
+  audio.volume = 0.15;
+  function isOn() { return sessionStorage.getItem('bgm-on') === '1'; }
+  function update() { toggle.dataset.state = isOn() ? 'on' : 'off'; }
+  function start() {
+    var t = parseFloat(sessionStorage.getItem('bgm-time') || '0');
+    if (t > 0) {
+      if (audio.readyState === 0) {
+        audio.addEventListener('loadedmetadata', function h() {
+          audio.removeEventListener('loadedmetadata', h);
+          try { audio.currentTime = t; } catch (e) {}
+        });
+      } else {
+        try { audio.currentTime = t; } catch (e) {}
+      }
+    }
+    var p = audio.play();
+    if (p && p.catch) {
+      p.catch(function () {
+        // ページ移動直後は自動再生が止められることがあるため、
+        // 最初のタップで再生を始める
+        document.addEventListener('pointerdown', function h() {
+          document.removeEventListener('pointerdown', h);
+          if (isOn()) audio.play().catch(function () {});
+        });
+      });
+    }
+  }
+  window.__bgmStart = start;
+  window.__bgmUpdate = update;
+  toggle.addEventListener('click', function () {
+    if (isOn()) {
+      sessionStorage.setItem('bgm-on', '0');
+      audio.pause();
+    } else {
+      sessionStorage.setItem('bgm-on', '1');
+      start();
+    }
+    update();
+  });
+  audio.addEventListener('timeupdate', function () {
+    if (!audio.paused) sessionStorage.setItem('bgm-time', String(audio.currentTime));
+  });
+  if (isOn()) start();
+  update();
+})();
+</script>
+</body>
+
+</html>

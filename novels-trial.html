@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<!-- 検索避け：検索エンジンに登録しない -->
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<title>SS | JMデータベース</title>
+<link rel="stylesheet" href="style.css?v=24">
+<style>
+/* ============================================================
+SS（画像投稿）専用スタイル
+SSはテキストではなく「ページ画像の集まり」として投稿・閲覧する。
+画像は <img> ではなく background-image の div で表示し、
+長押し・右クリックでの保存をしにくくする（ギャラリーと同じ方式）
+============================================================ */
+
+/* ダブルタップズーム抑止をSSページ全体に適用する
+   （style.css の body 指定だけでは効かないブラウザがあるため、
+     このページの全要素に明示する。対象はこのページのみ） */
+html, body, body * {
+  touch-action: manipulation;
+}
+
+/* ---------- 一覧カード ---------- */
+.ss-card {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text);
+  /* カードと同じく、境界は線でなく柔らかい影で浮かせる */
+  background: rgba(255, 255, 255, 0.85);
+  border: none;
+  border-radius: var(--radius);
+  box-shadow:
+    0 2px 6px rgba(90, 70, 60, 0.04),
+    0 14px 38px rgba(90, 70, 60, 0.07);
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  /* 一覧が描き直されるたびに、ふわっと出てくる
+     （キーフレーム rise-in は style.css 側の共通定義を使う。
+       時間差の animation-delay は描画側でカードごとに指定する） */
+  animation: rise-in 0.5s ease-out backwards;
+}
+/* カード右端の小さい矢印（押せる場所の手がかり）。
+   flex の末尾要素として置き、縦は中央にそろえる */
+.ss-card::after {
+  content: "›";
+  flex: 0 0 auto;
+  align-self: center;
+  color: var(--muted);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+/* 押した瞬間だけ、ほんの少し沈んで影が弱まる控えめな反応 */
+.ss-card:active {
+  transform: translateY(1px);
+  box-shadow:
+    0 1px 3px rgba(90, 70, 60, 0.04),
+    0 6px 18px rgba(90, 70, 60, 0.05);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-card { transition: none; animation: none; }
+  .ss-card:active { transform: none; }
+}
+/* カバー画像（1ページ目）
+   一覧が長くなりすぎないよう、サムネイルは小さめにして
+   カード全体の縦幅を抑える */
+.ss-cover {
+  flex: 0 0 60px;
+  width: 60px;
+  aspect-ratio: 3 / 4;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #f2f2f2;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ss-card-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+.ss-card-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.ss-card-title .badge { margin-left: 8px; }
+.ss-card-meta {
+  font-size: 0.95rem;
+}
+.ss-card-pages {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* ---------- 一覧エリアの高さ ---------- */
+/* カード3枚分の高さを常に確保し、最終ページ（2作品）でも
+   ページネーションの位置が他のページと揃うようにする
+   （カード高さ約96px＋下余白8px × 3枚 = 312px。2026-12-08） */
+#novel-items {
+  min-height: 312px;
+}
+
+/* ---------- 一覧のページ分け ---------- */
+/* 一覧は1ページ3作品ずつ表示し、下のボタンで切り替える */
+.list-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  /* 下の余白はタブバー分（58px＋セーフエリア）＋ゆとり24pxを確保する：
+     一覧が1画面分に近づくと、ページネーションが
+     画面下端の固定タブバーと重なってしまうため（2026-12-08 ゆらちゃん報告） */
+  margin: 12px 0 calc(82px + env(safe-area-inset-bottom));
+}
+.list-page-btn {
+  font-family: var(--font-note);
+  font-size: 0.9rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.list-page-btn.current {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+  cursor: default;
+}
+.list-page-prev,
+.list-page-next {
+  font-family: var(--font-note);
+  font-size: 0.9rem;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+}
+.list-page-prev:disabled,
+.list-page-next:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* 現在地表示（例：1 / 3 ページ）。ボタンの上に1行で出す */
+.list-page-status {
+  flex: 0 0 100%;
+  text-align: center;
+  font-family: var(--font-note);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---------- 閲覧ビューア ---------- */
+/* ビューアは画面全体に固定表示するオーバーレイにする。
+   ヘッダー（戻るボタン＋タイトル）とページャーを除いた残りの高さに
+   画像エリアがフィットするので、スクロールしなくても
+   ページ画像の全体が画面内に収まる */
+#novel-viewer.open {
+  position: fixed;
+  inset: 0;
+  z-index: 1000; /* 下部タブバー（950）より上に出して画面いっぱいに使う */
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+}
+/* ビューア表示中は背面ページのスクロールを止める */
+body.viewer-open { overflow: hidden; }
+
+/* ダブルタップズーム抑止：ビューア内の全要素に touch-action を明示する
+   （body への指定だけでは効かないブラウザがあり、タイトル文字や
+     ページ表示などボタン以外の要素が抜けていたため、ビューア全体を対象にする） */
+#novel-viewer,
+#novel-viewer * {
+  touch-action: manipulation;
+}
+
+.viewer-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  margin-bottom: 10px;
+}
+.viewer-head .back-button {
+  margin-bottom: 0;
+  flex: 0 0 auto;
+}
+.viewer-head-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.viewer-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#viewer-meta {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* ページ画像の表示ステージ。画像は background-image で表示する。
+   高さはビューアの残り領域いっぱい（flex）にして、
+   contain で画像全体が必ず収まるようにする */
+.ss-stage-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+#ss-stage {
+  width: 100%;
+  height: 100%;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* 画像の上に重ねる透明シールド（長押し・右クリック対策） */
+.ss-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: transparent;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* ページ送りの操作バー */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+  margin-top: 10px;
+}
+.pager-button {
+  font-family: inherit;
+  font-size: 1rem;
+  min-height: 44px;
+  min-width: 96px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+}
+.pager-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+#page-indicator {
+  font-size: 0.95rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+</style>
+<style>
+/* 枠（シェル）の中では内側のタブバーとスピーカーボタンを隠す */
+html.framed .tab-bar { display: none !important; }
+html.framed #bgm-toggle { display: none !important; }
+html.framed main { padding-bottom: 24px !important; }
+</style>
+<script>
+if (window.self !== window.top) document.documentElement.classList.add('framed');
+</script>
+</head>
+<body>
+
+
+<main>
+  <!-- 一覧 -->
+  <div id="novel-list">
+    <p class="section-label">Short Story</p>
+    <h2 class="page-title">SS一覧</h2>
+    <div id="novel-items"></div>
+    <div class="list-pagination" id="list-pagination"></div>
+  </div>
+
+  <!-- 閲覧ビューア -->
+  <div id="novel-viewer">
+    <div class="viewer-head">
+      <button class="back-button" id="back-button" type="button">← 一覧にもどる</button>
+      <div class="viewer-head-text">
+        <h2 class="viewer-title" id="viewer-title"></h2>
+        <p id="viewer-meta"></p>
+      </div>
+    </div>
+    <div class="ss-stage-wrap">
+      <div id="ss-stage" role="img" aria-label="SSのページ画像"></div>
+      <div class="ss-shield" id="ss-shield"></div>
+    </div>
+    <div class="pager" id="pager">
+      <button class="pager-button" id="page-prev" type="button">← 前へ</button>
+      <span id="page-indicator">1 / 1</span>
+      <button class="pager-button" id="page-next" type="button">次へ →</button>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ============================================================
+SSデータ（画像投稿）
+SSは「ページ画像の集まり」として投稿します。
+新しいSSを投稿するときは、下の NOVELS に
+{...} のブロックをコピーして追加し、
+title / series / status と、pages にページ画像の
+ファイル名を1ページ目から順番に並べてください。
+画像ファイルは images/ フォルダに入れてください。
+（例）pages: ["images/ss-01-01.webp", "images/ss-01-02.webp"]
+============================================================ */
+var NOVELS = [
+  {
+    title: "俺の勝ち",
+    series: "",
+    status: "",
+    date: "2024.02.08",
+    pages: [
+      "images/ss-orenokachi-01.webp",
+      "images/ss-orenokachi-02.webp",
+      "images/ss-orenokachi-03.webp"
+    ]
+  },
+  {
+    title: "汗と瓶",
+    series: "",
+    status: "",
+    date: "2023.08.02",
+    pages: [
+      "images/ss-ase-to-bin-01.webp",
+      "images/ss-ase-to-bin-02.webp",
+      "images/ss-ase-to-bin-03.webp",
+      "images/ss-ase-to-bin-04.webp"
+    ]
+  },
+  {
+    title: "Moonnight",
+    series: "",
+    status: "",
+    date: "2023.10.11",
+    pages: [
+      "images/ss-moonlight-01.webp",
+      "images/ss-moonlight-02.webp",
+      "images/ss-moonlight-03.webp",
+      "images/ss-moonlight-04.webp"
+    ]
+  },
+  {
+    title: "シナモンの誘惑",
+    series: "",
+    status: "",
+    date: "2023.12.25",
+    pages: [
+      "images/ss-cinnamon-01.webp",
+      "images/ss-cinnamon-02.webp",
+      "images/ss-cinnamon-03.webp",
+      "images/ss-cinnamon-04.webp"
+    ]
+  },
+  {
+    title: "右足の靴紐",
+    series: "",
+    status: "",
+    date: "2025.10.11",
+    pages: [
+      "images/ss-kutsuhimo-01.webp",
+      "images/ss-kutsuhimo-02.webp",
+      "images/ss-kutsuhimo-03.webp",
+      "images/ss-kutsuhimo-04.webp",
+      "images/ss-kutsuhimo-05.webp",
+      "images/ss-kutsuhimo-06.webp",
+      "images/ss-kutsuhimo-07.webp"
+    ]
+  },
+  {
+    title: "夕日が夜に溶けるまで",
+    series: "",
+    status: "",
+    date: "2025.12.19",
+    pages: [
+      "images/ss-yuhi-01.webp",
+      "images/ss-yuhi-02.webp",
+      "images/ss-yuhi-03.webp",
+      "images/ss-yuhi-04.webp"
+    ]
+  },
+  {
+    title: "スノーグローブ",
+    series: "",
+    status: "",
+    date: "2025.12.25",
+    pages: [
+      "images/ss-snowglobe-01.webp",
+      "images/ss-snowglobe-02.webp",
+      "images/ss-snowglobe-03.webp",
+      "images/ss-snowglobe-04.webp"
+    ]
+  },
+  {
+    title: "海と夏",
+    series: "",
+    status: "",
+    date: "2025.07.08",
+    pages: [
+      "images/ss-umi-to-natsu-01.webp",
+      "images/ss-umi-to-natsu-02.webp",
+      "images/ss-umi-to-natsu-03.webp",
+      "images/ss-umi-to-natsu-04.webp",
+      "images/ss-umi-to-natsu-05.webp",
+      "images/ss-umi-to-natsu-06.webp",
+      "images/ss-umi-to-natsu-07.webp",
+      "images/ss-umi-to-natsu-08.webp",
+      "images/ss-umi-to-natsu-09.webp",
+      "images/ss-umi-to-natsu-10.webp",
+      "images/ss-umi-to-natsu-11.webp",
+      "images/ss-umi-to-natsu-12.webp",
+      "images/ss-umi-to-natsu-13.webp",
+      "images/ss-umi-to-natsu-14.webp",
+      "images/ss-umi-to-natsu-15.webp",
+      "images/ss-umi-to-natsu-16.webp"
+    ]
+  },
+  {
+    title: "笑顔を見続けられますように",
+    series: "",
+    status: "",
+    date: "2026.07.07",
+    pages: [
+      "images/ss-egao-01.webp",
+      "images/ss-egao-02.webp",
+      "images/ss-egao-03.webp",
+      "images/ss-egao-04.webp",
+      "images/ss-egao-05.webp"
+    ]
+  },
+  {
+    title: "満月の指輪",
+    series: "",
+    status: "",
+    date: "2026.10.31",
+    pages: [
+      "images/ss-mangetsu-01.webp",
+      "images/ss-mangetsu-02.webp"
+    ]
+  },
+  {
+    title: "次は起こすからな",
+    series: "",
+    status: "",
+    date: "2026.11.12",
+    pages: [
+      "images/ss-okosu-01.webp",
+      "images/ss-okosu-02.webp"
+    ]
+  }
+];
+/* ============================================================
+SSデータここまで
+============================================================ */
+
+(function () {
+  var listEl = document.getElementById('novel-list');
+  var itemsEl = document.getElementById('novel-items');
+  var viewerEl = document.getElementById('novel-viewer');
+  var stageEl = document.getElementById('ss-stage');
+  var shieldEl = document.getElementById('ss-shield');
+  var prevBtn = document.getElementById('page-prev');
+  var nextBtn = document.getElementById('page-next');
+  var indicatorEl = document.getElementById('page-indicator');
+
+  /* ---------- 一覧カードの生成（日付の新しい順／日付なしは最後） ---------- */
+  var sortedNovels = NOVELS.map(function (novel, i) {
+    return { novel: novel, index: i };
+  }).sort(function (a, b) {
+    var ad = a.novel.date || '';
+    var bd = b.novel.date || '';
+    if (ad && bd && ad !== bd) return bd.localeCompare(ad);
+    if (ad && !bd) return -1;
+    if (!ad && bd) return 1;
+    return a.index - b.index;
+  });
+  /* ---------- 一覧のページ分け（1ページ5作品ずつ） ---------- */
+  var LIST_PAGE_SIZE = 3;
+  var listPaginationEl = document.getElementById('list-pagination');
+  var currentListPage = 0;
+
+  function totalListPages() {
+    return Math.max(1, Math.ceil(sortedNovels.length / LIST_PAGE_SIZE));
+  }
+
+  function createCard(entry, order, pos) {
+    var novel = entry.novel;
+    var i = entry.index;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ss-card';
+    /* 表示ページ内での並び順に時間差を付けてふわっと出す。
+       1つにつき0.05秒ずつ、上限0.4秒（9枚目以降はすべて0.4秒） */
+    btn.style.animationDelay = (Math.min(pos, 8) * 0.05) + 's';
+
+    var cover = document.createElement('span');
+    cover.className = 'ss-cover';
+    cover.setAttribute('role', 'img');
+    cover.setAttribute('aria-label', novel.title);
+    if (novel.pages && novel.pages.length > 0) {
+      cover.style.backgroundImage = 'url("' + novel.pages[0] + '")';
+    }
+
+    var info = document.createElement('span');
+    info.className = 'ss-card-info';
+    var titleLine = document.createElement('span');
+    titleLine.className = 'ss-card-title';
+    var titleText = document.createElement('span');
+    titleText.textContent = novel.title;
+    titleLine.appendChild(titleText);
+    if (novel.status) {
+      var badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.textContent = novel.status;
+      titleLine.appendChild(badge);
+    }
+    var meta = document.createElement('span');
+    meta.className = 'ss-card-meta';
+    meta.appendChild(document.createTextNode(
+      novel.series ? ('シリーズ：' + novel.series) : (novel.date ? novel.date : '')));
+    var pages = document.createElement('span');
+    pages.className = 'ss-card-pages';
+    pages.textContent = '全' + (novel.pages ? novel.pages.length : 0) + 'ページ';
+    info.appendChild(titleLine);
+    info.appendChild(meta);
+    info.appendChild(pages);
+
+    btn.appendChild(cover);
+    btn.appendChild(info);
+    btn.addEventListener('click', function () { openNovel(i); });
+    return btn;
+  }
+
+  /* ページ分けボタン（現在地表示＋「前のページ」＋番号＋「次のページ」）を作り直す */
+  function renderPagination() {
+    listPaginationEl.innerHTML = '';
+    var total = totalListPages();
+    if (total <= 1) return;
+    var status = document.createElement('span');
+    status.className = 'list-page-status';
+    status.textContent = (currentListPage + 1) + ' / ' + total + ' ページ';
+    listPaginationEl.appendChild(status);
+    var prev = document.createElement('button');
+    prev.type = 'button';
+    prev.className = 'list-page-prev';
+    prev.textContent = '前のページ';
+    prev.disabled = (currentListPage <= 0);
+    prev.addEventListener('click', function () {
+      if (currentListPage > 0) showListPage(currentListPage - 1, true);
+    });
+    listPaginationEl.appendChild(prev);
+    for (var p = 0; p < total; p++) {
+      (function (page) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'list-page-btn' + (page === currentListPage ? ' current' : '');
+        b.textContent = String(page + 1);
+        if (page === currentListPage) {
+          b.setAttribute('aria-current', 'page');
+        }
+        b.addEventListener('click', function () { showListPage(page, true); });
+        listPaginationEl.appendChild(b);
+      })(p);
+    }
+    var next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'list-page-next';
+    next.textContent = '次のページ';
+    next.disabled = (currentListPage >= total - 1);
+    next.addEventListener('click', function () {
+      if (currentListPage < totalListPages() - 1) showListPage(currentListPage + 1, true);
+    });
+    listPaginationEl.appendChild(next);
+  }
+
+  /* 一覧の page ページ目（0始まり）を表示する。
+     scroll=true のときは一覧の先頭が見える位置まで戻す */
+  function showListPage(page, scroll) {
+    var total = totalListPages();
+    if (page < 0) page = 0;
+    if (page > total - 1) page = total - 1;
+    currentListPage = page;
+    itemsEl.innerHTML = '';
+    var start = page * LIST_PAGE_SIZE;
+    sortedNovels.slice(start, start + LIST_PAGE_SIZE).forEach(function (entry, j) {
+      itemsEl.appendChild(createCard(entry, start + j, j));
+    });
+    renderPagination();
+    if (scroll) {
+      var y = listEl.getBoundingClientRect().top + window.pageYOffset;
+      window.scrollTo(0, y);
+    }
+  }
+
+  showListPage(0, false);
+
+  /* ---------- ページ送り ---------- */
+  var currentNovel = null;
+  var currentPage = 0;
+
+  function totalPages() {
+    return currentNovel && currentNovel.pages ? currentNovel.pages.length : 0;
+  }
+
+  /* ページ p を表示する。前後のページは先読みして切り替えをなめらかにする */
+  function showPage(p) {
+    var total = totalPages();
+    if (total === 0) return;
+    if (p < 0) p = 0;
+    if (p > total - 1) p = total - 1;
+    currentPage = p;
+    stageEl.style.backgroundImage = 'url("' + currentNovel.pages[p] + '")';
+    stageEl.setAttribute('aria-label',
+      currentNovel.title + '（' + (p + 1) + 'ページ目）');
+    indicatorEl.textContent = (p + 1) + ' / ' + total;
+    prevBtn.disabled = (p <= 0);
+    nextBtn.disabled = (p >= total - 1);
+    [p - 1, p + 1].forEach(function (q) {
+      if (q >= 0 && q < total) {
+        var img = new Image();
+        img.src = currentNovel.pages[q];
+      }
+    });
+  }
+
+  function goNext() { if (currentPage < totalPages() - 1) showPage(currentPage + 1); }
+  function goPrev() { if (currentPage > 0) showPage(currentPage - 1); }
+
+  nextBtn.addEventListener('click', goNext);
+  prevBtn.addEventListener('click', goPrev);
+
+  /* 画像タップ：右側＝次ページ、左側＝前ページ */
+  shieldEl.addEventListener('click', function (e) {
+    var rect = shieldEl.getBoundingClientRect();
+    var ratio = (e.clientX - rect.left) / rect.width;
+    if (ratio >= 0.5) goNext(); else goPrev();
+  });
+
+  /* ダブルタップズーム抑止（ビューア内のみ）：
+     素早い2回目のタップはブラウザのズーム動作だけを止め、
+     タップ位置つきのクリックを手動で発火し直すことで、
+     「次へ」の連打や画像タップでのページ送りはそのまま効くようにする */
+  var lastViewerTouchEnd = 0;
+  viewerEl.addEventListener('touchend', function (e) {
+    var now = Date.now();
+    var isDoubleTap = (now - lastViewerTouchEnd) <= 350;
+    lastViewerTouchEnd = now;
+    if (!isDoubleTap) return;
+    e.preventDefault(); /* ズーム（と通常クリック生成）を止める */
+    var t = e.target;
+    if (!t || t.disabled) return;
+    var touch = e.changedTouches && e.changedTouches[0];
+    t.dispatchEvent(new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      clientX: touch ? touch.clientX : 0,
+      clientY: touch ? touch.clientY : 0
+    }));
+  }, { passive: false });
+
+  /* キーボードの左右キーでもページ送りできる */
+  document.addEventListener('keydown', function (e) {
+    if (!viewerEl.classList.contains('open')) return;
+    if (e.key === 'ArrowRight') goNext();
+    if (e.key === 'ArrowLeft') goPrev();
+  });
+
+  /* 画像の上での右クリック／長押しメニューを抑止する（保存対策） */
+  document.addEventListener('contextmenu', function (e) {
+    var t = e.target;
+    if (t.closest && (t.closest('.ss-stage-wrap') || t.closest('.ss-cover'))) {
+      e.preventDefault();
+    }
+  });
+
+  /* ---------- 開く／戻る ---------- */
+  function openNovel(i) {
+    currentNovel = NOVELS[i];
+    document.getElementById('viewer-title').textContent = currentNovel.title;
+    document.getElementById('viewer-meta').textContent =
+      (currentNovel.series ? ('シリーズ：' + currentNovel.series + ' ／ ') : '') +
+      '全' + totalPages() + 'ページ';
+    listEl.style.display = 'none';
+    viewerEl.classList.add('open');
+    document.body.classList.add('viewer-open'); /* 背面のスクロールを止める */
+    window.scrollTo(0, 0);
+    showPage(0); /* 開いたら1ページ目から */
+  }
+
+  document.getElementById('back-button').addEventListener('click', function () {
+    viewerEl.classList.remove('open');
+    document.body.classList.remove('viewer-open');
+    listEl.style.display = '';
+    window.scrollTo(0, 0);
+  });
+})();
+</script>
+
+<footer>
+  <svg class="footer-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e3b3ab"/></svg>
+  <p class="site-subtitle">JACK × AMELIA DATABASE</p>
+</footer>
+
+
+<nav class="tab-bar" aria-label="メインナビゲーション">
+  <div class="tab-bar-inner">
+    <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>ホーム</span></a>
+    <a href="profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>プロフィール</span></a>
+    <a href="novels.html" class="current" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>SS</span></a>
+    <a href="gallery.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>ギャラリー</span></a>
+    <a href="links.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>アカウント</span></a>
+  </div>
+</nav>
+
+<script>
+  // ズーム・拡大の抑止：ピンチ等のジェスチャとCtrl+ホイール拡大を防ぐ
+  // （viewport の user-scalable=no と併用。ブラウザ仕様上、完全な禁止はできない範囲あり）
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('gesturechange', function (e) { e.preventDefault(); });
+  document.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+</script>
+<audio id="bgm" src="bgm.mp3" loop preload="none"></audio>
+<button id="bgm-toggle" type="button" data-state="off" aria-label="BGMのオン／オフ">
+  <svg class="bgm-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a9 9 0 0 1 0 12"/></svg>
+  <svg class="bgm-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
+</button>
+<script>
+/* BGM共通処理：オン／オフの状態と再生位置をセッションに保存し、
+   ページを移動しても（次のタップをきっかけに）続きから再生する */
+(function () {
+  var audio = document.getElementById('bgm');
+  var toggle = document.getElementById('bgm-toggle');
+  if (!audio || !toggle) return;
+  if (window.self !== window.top) return;
+  audio.volume = 0.15;
+  function isOn() { return sessionStorage.getItem('bgm-on') === '1'; }
+  function update() { toggle.dataset.state = isOn() ? 'on' : 'off'; }
+  function start() {
+    var t = parseFloat(sessionStorage.getItem('bgm-time') || '0');
+    if (t > 0) {
+      if (audio.readyState === 0) {
+        audio.addEventListener('loadedmetadata', function h() {
+          audio.removeEventListener('loadedmetadata', h);
+          try { audio.currentTime = t; } catch (e) {}
+        });
+      } else {
+        try { audio.currentTime = t; } catch (e) {}
+      }
+    }
+    var p = audio.play();
+    if (p && p.catch) {
+      p.catch(function () {
+        // ページ移動直後は自動再生が止められることがあるため、
+        // 最初のタップで再生を始める
+        document.addEventListener('pointerdown', function h() {
+          document.removeEventListener('pointerdown', h);
+          if (isOn()) audio.play().catch(function () {});
+        });
+      });
+    }
+  }
+  window.__bgmStart = start;
+  window.__bgmUpdate = update;
+  toggle.addEventListener('click', function () {
+    if (isOn()) {
+      sessionStorage.setItem('bgm-on', '0');
+      audio.pause();
+    } else {
+      sessionStorage.setItem('bgm-on', '1');
+      start();
+    }
+    update();
+  });
+  audio.addEventListener('timeupdate', function () {
+    if (!audio.paused) sessionStorage.setItem('bgm-time', String(audio.currentTime));
+  });
+  if (isOn()) start();
+  update();
+})();
+</script>
+</body>
+
+</html>
