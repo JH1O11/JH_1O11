@@ -154,17 +154,18 @@ body.profile-open { overflow: hidden; }
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--muted);
+  /* 項目側をドーンピンク系に（サイトの「ピンク＝ラベル」の決まりに合わせる）。
+     元の #e3b3ab は文字には淡すぎるため、読める濃さに落とした同系色 */
+  color: #bd7f6f;
   line-height: 1.5;
   margin-bottom: 3px;
 }
 .metaphor-value {
   margin: 0;
   font-size: 1rem;
-  font-weight: 400;
+  font-weight: 700;
   line-height: 1.6;
-  /* ドーンピンク系。元の #e3b3ab は文字には淡すぎるため、読める濃さに落とした同系色 */
-  color: #bd7f6f;
+  color: var(--text);
 }
 </style>
 <style>
