@@ -141,6 +141,50 @@
 }
 /* スピーカーボタンの見た目は style.css の共通指定を使う */
 
+/* スピーカーボタンを押すと出る、オン／オフと音量の小さなパネル */
+#bgm-panel {
+  position: fixed;
+  top: calc(62px + env(safe-area-inset-top));
+  right: 12px;
+  z-index: 901;
+  width: 224px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(240, 240, 240, 0.9);
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 6px 24px rgba(90, 70, 60, 0.12);
+}
+.bgm-panel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bgm-panel-row + .bgm-panel-row { margin-top: 10px; }
+.bgm-panel-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  flex: 0 0 auto;
+}
+#bgm-panel-toggle {
+  font-family: inherit;
+  font-size: 0.85rem;
+  min-height: 32px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+#bgm-volume {
+  flex: 1 1 auto;
+  min-width: 0;
+  accent-color: #e3b3ab;
+}
+
 /* シェル：枠は画面いっぱいに広げ、中身はiframeがスクロールする。
    枠の中で全画面表示（SSビューア等）が開いている間は、
    中身からの通知でタブバーを隠し、ボタン類が隠れないようにする */
@@ -192,6 +236,16 @@ body.overlay-open .tab-bar {
   <svg class="bgm-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a9 9 0 0 1 0 12"/></svg>
   <svg class="bgm-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
 </button>
+<div id="bgm-panel" hidden>
+  <div class="bgm-panel-row">
+    <span class="bgm-panel-label">BGM</span>
+    <button id="bgm-panel-toggle" type="button">オフ</button>
+  </div>
+  <div class="bgm-panel-row">
+    <span class="bgm-panel-label">音量</span>
+    <input id="bgm-volume" type="range" min="0" max="100" step="1" value="15" aria-label="BGMの音量">
+  </div>
+</div>
 <script>
   //  合言葉はここで変更できます 
   var PASSWORD = "20261208";
@@ -285,7 +339,9 @@ body.overlay-open .tab-bar {
   var audio = document.getElementById('bgm');
   var toggle = document.getElementById('bgm-toggle');
   if (!audio || !toggle) return;
-  audio.volume = 0.15;
+  // 音量は端末に覚えさせ、次回も同じ音量で始める（初期値は小さめの0.15）
+  var savedVol = parseFloat(localStorage.getItem('bgm-volume'));
+  audio.volume = isNaN(savedVol) ? 0.15 : Math.min(1, Math.max(0, savedVol));
   function isOn() { return sessionStorage.getItem('bgm-on') === '1'; }
   function update() { toggle.dataset.state = isOn() ? 'on' : 'off'; }
   function start() {
@@ -314,7 +370,7 @@ body.overlay-open .tab-bar {
   }
   window.__bgmStart = start;
   window.__bgmUpdate = update;
-  toggle.addEventListener('click', function () {
+  function togglePlay() {
     if (isOn()) {
       sessionStorage.setItem('bgm-on', '0');
       audio.pause();
@@ -323,6 +379,38 @@ body.overlay-open .tab-bar {
       start();
     }
     update();
+    syncPanel();
+  }
+  // 音量パネルがある画面（シェル）では、スピーカーボタンはパネルを開閉する
+  var panel = document.getElementById('bgm-panel');
+  var panelToggle = document.getElementById('bgm-panel-toggle');
+  var volumeSlider = document.getElementById('bgm-volume');
+  function syncPanel() {
+    if (!panel) return;
+    if (panelToggle) panelToggle.textContent = isOn() ? 'オン' : 'オフ';
+    if (volumeSlider) volumeSlider.value = String(Math.round(audio.volume * 100));
+  }
+  if (panel) {
+    if (panelToggle) panelToggle.addEventListener('click', togglePlay);
+    if (volumeSlider) {
+      volumeSlider.addEventListener('input', function () {
+        audio.volume = volumeSlider.value / 100;
+        localStorage.setItem('bgm-volume', String(audio.volume));
+      });
+    }
+    document.addEventListener('pointerdown', function (e) {
+      if (!panel.hidden && !panel.contains(e.target) && e.target !== toggle && !toggle.contains(e.target)) {
+        panel.hidden = true;
+      }
+    });
+  }
+  toggle.addEventListener('click', function () {
+    if (panel) {
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) syncPanel();
+    } else {
+      togglePlay();
+    }
   });
   audio.addEventListener('timeupdate', function () {
     if (!audio.paused) sessionStorage.setItem('bgm-time', String(audio.currentTime));
