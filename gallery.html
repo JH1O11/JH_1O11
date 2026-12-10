@@ -523,6 +523,7 @@ if (window.self !== window.top) {
   // 音量をなめらかに上げ下げする（ページを離れる時のフェードアウト用）
   function fadeTo(target, duration, done) {
     if (gainNode && actx) {
+      if (actx.state === 'suspended') actx.resume();
       var now = actx.currentTime;
       gainNode.gain.cancelScheduledValues(now);
       gainNode.gain.setValueAtTime(gainNode.gain.value, now);
@@ -558,6 +559,7 @@ if (window.self !== window.top) {
       audio.volume = 1;
       src.connect(gainNode);
       gainNode.connect(actx.destination);
+      if (actx.state === 'suspended') actx.resume();
     } catch (e) { actx = null; gainNode = null; }
   }
   function isOn() { return sessionStorage.getItem('bgm-on') === '1'; }
@@ -662,6 +664,7 @@ if (window.self !== window.top) {
         pendingPause = false;
         fadeTo(1, 300);
       } else {
+        ensureGraph();
         fade = 0;
         applyVolume();
         var p = audio.play();
@@ -679,6 +682,16 @@ if (window.self !== window.top) {
         }
         fadeTo(1, 500);
       }
+    }
+  });
+  // 画面をタップした時に、止まっていたら再生し直す（iOSで音が止まった時の復旧）
+  document.addEventListener('pointerdown', function () {
+    if (!isOn()) return;
+    if (actx && actx.state === 'suspended') actx.resume();
+    if (audio.paused && !document.hidden) {
+      fade = 1;
+      applyVolume();
+      audio.play().catch(function () {});
     }
   });
   if (isOn()) start();
