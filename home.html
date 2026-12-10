@@ -148,7 +148,13 @@ html.framed #bgm-toggle { display: none !important; }
 html.framed main { padding-bottom: 24px !important; }
 </style>
 <script>
-if (window.self !== window.top) document.documentElement.classList.add('framed');
+if (window.self !== window.top) {
+  document.documentElement.classList.add('framed');
+  // ページ内のどこをタップしても、外側の音量パネルを閉じられるよう通知する
+  document.addEventListener('pointerdown', function () {
+    window.parent.postMessage('jm-pointerdown', '*');
+  }, true);
+}
 </script>
 </head>
 <body>

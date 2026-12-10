@@ -175,7 +175,13 @@ html.framed #bgm-toggle { display: none !important; }
 html.framed main { padding-bottom: 24px !important; }
 </style>
 <script>
-if (window.self !== window.top) document.documentElement.classList.add('framed');
+if (window.self !== window.top) {
+  document.documentElement.classList.add('framed');
+  // ページ内のどこをタップしても、外側の音量パネルを閉じられるよう通知する
+  document.addEventListener('pointerdown', function () {
+    window.parent.postMessage('jm-pointerdown', '*');
+  }, true);
+}
 </script>
 </head>
 <body>
@@ -425,9 +431,40 @@ if (window.self !== window.top) document.documentElement.classList.add('framed')
   // iOSのSafariでは audio.volume の変更が効かない（端末音量に固定される）ため、
   // Web Audio の GainNode 経由でも音量を調整する
   var actx = null, gainNode = null;
+  var fade = 1, fadeTimer = null;
   function applyVolume() {
-    audio.volume = vol;
-    if (gainNode) gainNode.gain.value = vol;
+    if (gainNode) {
+      audio.volume = 1;
+      gainNode.gain.value = vol * fade;
+    } else {
+      audio.volume = vol * fade;
+    }
+  }
+  // 音量をなめらかに上げ下げする（ページを離れる時のフェードアウト用）
+  function fadeTo(target, duration, done) {
+    if (gainNode && actx) {
+      var now = actx.currentTime;
+      gainNode.gain.cancelScheduledValues(now);
+      gainNode.gain.setValueAtTime(gainNode.gain.value, now);
+      gainNode.gain.linearRampToValueAtTime(vol * target, now + duration / 1000);
+      fade = target;
+      clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(function () { if (done) done(); }, duration + 50);
+    } else {
+      var from = fade, steps = Math.max(1, Math.round(duration / 30)), i = 0;
+      clearInterval(fadeTimer);
+      fadeTimer = setInterval(function () {
+        i++;
+        fade = from + (target - from) * (i / steps);
+        applyVolume();
+        if (i >= steps) {
+          clearInterval(fadeTimer);
+          fade = target;
+          applyVolume();
+          if (done) done();
+        }
+      }, 30);
+    }
   }
   function ensureGraph() {
     if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
@@ -437,7 +474,8 @@ if (window.self !== window.top) document.documentElement.classList.add('framed')
       actx = new AC();
       var src = actx.createMediaElementSource(audio);
       gainNode = actx.createGain();
-      gainNode.gain.value = vol;
+      gainNode.gain.value = vol * fade;
+      audio.volume = 1;
       src.connect(gainNode);
       gainNode.connect(actx.destination);
     } catch (e) { actx = null; gainNode = null; }
@@ -505,6 +543,10 @@ if (window.self !== window.top) document.documentElement.classList.add('framed')
         panel.hidden = true;
       }
     });
+    // 枠の中のページをタップした時も閉じる
+    window.addEventListener('message', function (e) {
+      if (e.data === 'jm-pointerdown' && !panel.hidden) panel.hidden = true;
+    });
   }
   toggle.addEventListener('click', function () {
     if (panel) {
@@ -517,22 +559,45 @@ if (window.self !== window.top) document.documentElement.classList.add('framed')
   audio.addEventListener('timeupdate', function () {
     if (!audio.paused) sessionStorage.setItem('bgm-time', String(audio.currentTime));
   });
-  // タブやアプリを離れたら一時停止し、戻ってきたら再開する
+  // タブやアプリを離れたらフェードアウトして一時停止し、戻ってきたら再開する
   var wasPlaying = false;
+  var pendingPause = false;
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       wasPlaying = !audio.paused;
-      if (wasPlaying) audio.pause();
+      if (wasPlaying) {
+        pendingPause = true;
+        fadeTo(0, 700, function () {
+          if (!pendingPause) return;
+          pendingPause = false;
+          audio.pause();
+          fade = 1;
+          applyVolume();
+        });
+      }
     } else if (wasPlaying && isOn()) {
       wasPlaying = false;
-      var p = audio.play();
-      if (p && p.catch) {
-        p.catch(function () {
-          document.addEventListener('pointerdown', function h() {
-            document.removeEventListener('pointerdown', h);
-            if (isOn()) audio.play().catch(function () {});
+      if (pendingPause) {
+        // フェードアウトの途中で戻ってきた場合は、音量を戻すだけ
+        pendingPause = false;
+        fadeTo(1, 300);
+      } else {
+        fade = 0;
+        applyVolume();
+        var p = audio.play();
+        if (p && p.catch) {
+          p.catch(function () {
+            document.addEventListener('pointerdown', function h() {
+              document.removeEventListener('pointerdown', h);
+              if (isOn()) {
+                fade = 0;
+                applyVolume();
+                audio.play().then(function () { fadeTo(1, 500); }).catch(function () {});
+              }
+            });
           });
-        });
+        }
+        fadeTo(1, 500);
       }
     }
   });
