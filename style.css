@@ -59,12 +59,12 @@
 * { box-sizing: border-box; }
 
 /* サイト全体のフォントを一段階小さめに（rem指定はすべてこの比率で縮小）。
-   本文は15px相当になり、スマホでの読みやすさは維持する */
+   本文は14px相当になり、スマホでの読みやすさは維持する */
 html {
   /* iPhoneが枠（iframe）内ページの文字を自動で大きくし、
      レイアウトが膨らんでボタン位置がずれるのを防ぐ */
   -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%; font-size: 15px; }
+  text-size-adjust: 100%; font-size: 14px; }
 
 body {
   margin: 0;
@@ -83,7 +83,7 @@ body {
   color: var(--text);
   font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans",
     "Noto Sans JP", sans-serif;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.9;
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation; /* ダブルタップズームを抑止 */
