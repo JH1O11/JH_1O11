@@ -806,12 +806,12 @@ footer .site-subtitle {
    列幅の配分（項目名は狭め、2人の回答は均等）とフォントサイズ、
    余白、折り返しの調整で、スマホ幅でも読めるようにする */
 @media (max-width: 640px) {
-  .compare-table thead th.col-item { width: 24%; }
+  .compare-table thead th.col-item { width: 18%; }
   .compare-table thead th.col-jack,
-  .compare-table thead th.col-amelia { width: 38%; }
+  .compare-table thead th.col-amelia { width: 41%; }
   .compare-table th,
   .compare-table td {
-    padding: 8px 6px;
+    padding: 8px 5px;
     font-size: 0.84rem;
     line-height: 1.7;
   }
