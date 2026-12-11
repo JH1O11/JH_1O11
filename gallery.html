@@ -455,8 +455,14 @@ if (window.self !== window.top) {
     document.getElementById('lightbox-close').addEventListener('click', hide);
     document.getElementById('lightbox-prev').addEventListener('click', function () { step(-1); });
     document.getElementById('lightbox-next').addEventListener('click', function () { step(1); });
+    // 画面の左側を押すと前へ、右側を押すと次へ（下のボタンでも同じ）。
+    // 真ん中の余白を押した時だけ閉じる
     lightbox.addEventListener('click', function (e) {
-      if (e.target === lightbox) hide();
+      if (e.target.closest && e.target.closest('.lightbox-nav')) return;
+      var x = e.clientX / window.innerWidth;
+      if (x < 0.35) step(-1);
+      else if (x > 0.65) step(1);
+      else if (e.target === lightbox) hide();
     });
     document.addEventListener('keydown', function (e) {
       if (!lightbox.classList.contains('open')) return;
