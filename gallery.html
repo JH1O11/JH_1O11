@@ -61,11 +61,12 @@
 }
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  /* スマホでも3列。一覧性優先で隙間は小さめ */
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
 }
 @media (min-width: 640px) {
-  .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+  .gallery-grid { gap: 10px; }
 }
 .gallery-grid figure {
   margin: 0;
@@ -112,10 +113,17 @@
   .gallery-grid figure { animation: none; }
 }
 .gallery-grid figcaption {
-  font-size: 0.95rem;
-  padding: 6px 10px;
+  font-size: 0.78rem;
+  padding: 4px 6px;
   color: #3d3d3d;
-  line-height: 1.5;
+  line-height: 1.4;
+  /* 3列でも行が揃うよう、タイトルは1行で省略 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 640px) {
+  .gallery-grid figcaption { font-size: 0.95rem; padding: 6px 10px; }
 }
 .gallery-count {
   position: absolute;
