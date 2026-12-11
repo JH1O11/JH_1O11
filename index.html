@@ -462,7 +462,10 @@ body.overlay-open .tab-bar {
     });
     // 枠の中のページをタップした時も閉じる
     window.addEventListener('message', function (e) {
-      if (e.data === 'jm-pointerdown' && !panel.hidden) panel.hidden = true;
+      if (e.data === 'jm-pointerdown') {
+        if (!panel.hidden) panel.hidden = true;
+        recover();
+      }
     });
   }
   toggle.addEventListener('click', function () {
@@ -519,16 +522,20 @@ body.overlay-open .tab-bar {
       }
     }
   });
-  // 画面をタップした時に、止まっていたら再生し直す（iOSで音が止まった時の復旧）
-  document.addEventListener('pointerdown', function () {
-    if (!isOn()) return;
-    if (actx && actx.state === 'suspended') actx.resume();
-    if (audio.paused && !document.hidden) {
+  // 画面をタップした時に、止まっていたら再生し直す（iOSで音が止まった時の復旧）。
+  // 枠の中のタップは jm-pointerdown 通知経由でもここに来る
+  function recover() {
+    if (!isOn() || document.hidden) return;
+    ensureGraph();
+    if (audio.paused) {
       fade = 1;
       applyVolume();
       audio.play().catch(function () {});
+    } else if (fade < 1 && !pendingPause) {
+      fadeTo(1, 300);
     }
-  });
+  }
+  document.addEventListener('pointerdown', recover);
   if (isOn()) start();
   update();
 })();
